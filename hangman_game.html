@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Шибениця / Hangman</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+:root{--bg:#0d0d14;--card:#16161f;--brd:#252535;--txt:#eeeef5;--mut:#6668a0;--acc:#7c68f0;--grn:#4de896;--red:#f0607a;--yel:#f0c040}
+body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
+.screen{display:none}
+.screen.on{display:flex;flex-direction:column;align-items:center}
+
+/* START */
+#start{gap:20px;max-width:400px;width:100%;padding:32px 0}
+.logo{font-size:2.2rem;font-weight:800;letter-spacing:-1px}
+.logo em{color:var(--acc);font-style:normal}
+.sub{color:var(--mut);font-size:.88rem;text-align:center}
+.lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--mut);align-self:flex-start}
+.grp{display:flex;gap:8px;width:100%}
+.opt{flex:1;padding:11px 8px;border:1.5px solid var(--brd);border-radius:10px;background:var(--card);color:var(--mut);font:inherit;font-size:.88rem;cursor:pointer;transition:all .18s;text-align:center}
+.opt:hover{border-color:var(--acc);color:var(--txt)}
+.opt.sel{border-color:var(--acc);background:rgba(124,104,240,.14);color:var(--txt)}
+.play{width:100%;padding:15px;border-radius:12px;background:var(--acc);border:none;color:#fff;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s}
+.play:hover{opacity:.88;transform:translateY(-1px)}
+
+/* GAME */
+#game{gap:12px;max-width:500px;width:100%;padding:20px 0}
+.topbar{display:flex;justify-content:space-between;align-items:center;width:100%}
+.scores{display:flex;gap:18px}
+.sc{text-align:center}
+.scn{font-size:1.35rem;font-weight:800}
+.scn.g{color:var(--grn)}
+.scn.r{color:var(--red)}
+.scl{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
+.tmr{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:7px 14px}
+.tmrn{font-size:1.25rem;font-weight:800;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;transition:color .3s}
+.tmrn.warn{color:var(--yel)}
+.tmrn.danger{color:var(--red)}
+.cattag{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;background:rgba(124,104,240,.13);color:var(--acc);border-radius:6px;padding:3px 10px}
+.svgwrap{width:170px;height:160px}
+.mistakes{display:flex;gap:7px}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--red);transition:background .3s}
+.dot.gone{background:var(--brd)}
+.word{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.slot{width:28px;min-height:32px;text-align:center;border-bottom:2.5px solid var(--brd);padding-bottom:4px;font-size:1.15rem;font-weight:700;transition:all .3s}
+.slot.ok{border-color:var(--acc);color:var(--txt)}
+.slot.miss{border-color:var(--red);color:var(--red)}
+.hint{background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:9px 14px;font-size:.82rem;color:var(--mut);width:100%;text-align:center}
+.hint b{color:var(--txt);font-weight:500}
+.kb{width:100%;display:flex;flex-direction:column;gap:5px}
+.kbr{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
+.k{padding:7px 8px;min-width:30px;border:1.5px solid var(--brd);border-radius:7px;background:var(--card);color:var(--txt);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .13s}
+.k:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
+.k:disabled{opacity:.18;cursor:default}
+.k.ok{border-color:var(--grn)!important;color:var(--grn)!important;background:rgba(77,232,150,.09);opacity:1!important}
+.k.no{border-color:var(--red)!important;color:var(--red)!important;background:rgba(240,96,122,.07);opacity:1!important}
+.backbtn{background:transparent;border:1.5px solid var(--brd);border-radius:9px;padding:9px 18px;color:var(--mut);cursor:pointer;font:inherit;font-size:.88rem;transition:all .2s}
+.backbtn:hover{border-color:var(--mut);color:var(--txt)}
+
+/* OVERLAY */
+.ov{position:fixed;inset:0;background:rgba(10,10,18,.88);display:flex;align-items:center;justify-content:center;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px)}
+.ov.on{opacity:1;pointer-events:all}
+.ovcard{background:var(--card);border:1.5px solid var(--brd);border-radius:18px;padding:32px 36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:320px;width:90%}
+.ovemoji{font-size:2.8rem}
+.ovtitle{font-size:1.5rem;font-weight:800}
+.ovword{color:var(--mut);font-size:.9rem}
+.ovword strong{color:var(--acc);font-size:1.05rem}
+@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.shake{animation:shake .4s ease}
+</style>
+</head>
+<body>
+
+<!-- START SCREEN -->
+<div class="screen on" id="start">
+  <div class="logo">Шибе<em>ниця</em> <span style="font-size:.9rem;opacity:.35">/ Hangman</span></div>
+  <p class="sub">Вгадай слово за літерами · Guess the word letter by letter</p>
+
+  <div class="lbl">Мова / Language</div>
+  <div class="grp" id="gLang">
+    <button class="opt sel" data-v="uk">🇺🇦 Українська</button>
+    <button class="opt" data-v="en">🇬🇧 English</button>
+  </div>
+
+  <div class="lbl">Категорія / Category</div>
+  <div class="grp" id="gCat">
+    <button class="opt sel" data-v="general">📖 Загальні / General</button>
+    <button class="opt" data-v="chess">♟ Шахи / Chess</button>
+  </div>
+
+  <div class="lbl">Час на слово / Time per word</div>
+  <div class="grp" id="gTime">
+    <button class="opt" data-v="30">30с / 30s</button>
+    <button class="opt sel" data-v="60">60с / 60s</button>
+    <button class="opt" data-v="90">90с / 90s</button>
+  </div>
+
+  <button class="play" onclick="startGame()">Грати → / Play →</button>
+</div>
+
+<!-- GAME SCREEN -->
+<div class="screen" id="game">
+  <div class="topbar">
+    <div class="scores">
+      <div class="sc"><div class="scn g" id="sWin">0</div><div class="scl" id="lWin">✓ Перемог</div></div>
+      <div class="sc"><div class="scn r" id="sLoss">0</div><div class="scl" id="lLoss">✗ Поразок</div></div>
+    </div>
+    <div class="tmr">
+      <span style="color:var(--mut);font-size:.8rem">⏱</span>
+      <div class="tmrn" id="tmrn">60</div>
+    </div>
+  </div>
+
+  <div class="cattag" id="cattag">Загальні</div>
+
+  <div class="svgwrap">
+    <svg id="hsvg" viewBox="0 0 170 160" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <line x1="15" y1="154" x2="155" y2="154" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="52" y1="154" x2="52" y2="6" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="52" y1="6" x2="108" y2="6" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
+      <line x1="108" y1="6" x2="108" y2="24" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
+      <!-- person parts -->
+      <circle id="ph" cx="108" cy="38" r="13" stroke="#f0607a" stroke-width="2.5" opacity="0"/>
+      <line id="pb" x1="108" y1="51" x2="108" y2="96" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+      <line id="pla" x1="108" y1="65" x2="86" y2="88" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+      <line id="pra" x1="108" y1="65" x2="130" y2="88" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+      <line id="pll" x1="108" y1="96" x2="86" y2="126" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+      <line id="prl" x1="108" y1="96" x2="130" y2="126" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
+    </svg>
+  </div>
+
+  <div class="mistakes" id="mist"></div>
+  <div class="word" id="wdisp"></div>
+  <div class="hint">💡 <b id="htext"></b></div>
+  <div class="kb" id="kb"></div>
+  <button class="backbtn" onclick="goBack()">← Меню</button>
+</div>
+
+<!-- RESULT OVERLAY -->
+<div class="ov" id="ov">
+  <div class="ovcard">
+    <div class="ovemoji" id="ovemoji"></div>
+    <div class="ovtitle" id="ovtitle"></div>
+    <div class="ovword" id="ovword"></div>
+    <button class="play" style="width:100%;margin-top:6px" onclick="nextWord()">Ще слово · Next word →</button>
+    <button class="backbtn" style="width:100%" onclick="goBack()">← Меню</button>
+  </div>
+</div>
+
+<script>
+const WORDS = {
+  uk:{
+    general:[
+      {w:"ТЕЛЕФОН",h:"Пристрій для спілкування на відстані"},
+      {w:"БІБЛІОТЕКА",h:"Місце де зберігаються і видаються книги"},
+      {w:"УНІВЕРСИТЕТ",h:"Вищий навчальний заклад"},
+      {w:"АВТОМОБІЛЬ",h:"Транспортний засіб з двигуном"},
+      {w:"ПРИРОДА",h:"Навколишній світ без людини"},
+      {w:"МУЗИКА",h:"Мистецтво звуків і мелодій"},
+      {w:"КІНОТЕАТР",h:"Місце де дивляться фільми на великому екрані"},
+      {w:"ПОДОРОЖ",h:"Переміщення до інших місць"},
+      {w:"ГОРИЗОНТ",h:"Лінія де небо зустрічається із землею"},
+      {w:"ОКЕАН",h:"Найбільший водний простір на планеті"},
+      {w:"МЕТЕЛИК",h:"Літаюча комаха з яскравими крилами"},
+      {w:"ШОКОЛАД",h:"Солодощі виготовлені з какао"},
+      {w:"ВЕСЕЛКА",h:"Різнокольорова дуга після дощу"},
+      {w:"МІСЯЦЬ",h:"Природний супутник Землі"},
+      {w:"ПЛАНЕТА",h:"Небесне тіло що обертається навколо зірки"},
+      {w:"ДЕЛЬФІН",h:"Розумний морський ссавець"},
+      {w:"ВУЛКАН",h:"Гора з якої витікає лава"},
+      {w:"ПІРАМІДА",h:"Стародавня споруда єгиптян"},
+      {w:"СКРИПКА",h:"Струнний музичний інструмент"},
+      {w:"МАТЕМАТИКА",h:"Наука про числа і фігури"},
+      {w:"ГЕОГРАФІЯ",h:"Наука про поверхню Землі"},
+      {w:"АСТРОНОМІЯ",h:"Наука про зірки і планети"},
+      {w:"МЕДИЦИНА",h:"Наука про лікування хвороб"},
+      {w:"ЧЕРЕПАХА",h:"Повільна рептилія в панцирі"},
+      {w:"КРОКОДИЛ",h:"Велика рептилія що живе біля води"},
+      {w:"ТЕЛЕСКОП",h:"Прилад для спостереження за зірками"},
+      {w:"СТАДІОН",h:"Спортивна споруда для глядачів"},
+      {w:"СИМФОНІЯ",h:"Великий музичний твір для оркестру"},
+      {w:"АРХІТЕКТУРА",h:"Мистецтво проектування та будівництва"},
+      {w:"ДЕМОКРАТІЯ",h:"Форма правління де влада належить народу"},
+    ],
+    chess:[
+      {w:"ШАХИ",h:"Стратегічна настільна гра для двох гравців"},
+      {w:"ФЕРЗЬ",h:"Найсильніша фігура на дошці"},
+      {w:"КОРОЛЬ",h:"Головна фігура яку треба захищати"},
+      {w:"ТУРА",h:"Фігура що ходить по прямих лініях"},
+      {w:"СЛОН",h:"Фігура що ходить по діагоналях"},
+      {w:"КІНЬ",h:"Фігура що стрибає буквою Г"},
+      {w:"ПІШАК",h:"Найслабша але важлива фігура"},
+      {w:"ГАМБІТ",h:"Жертва матеріалу заради ініціативи"},
+      {w:"МАТ",h:"Кінець гри коли король не може врятуватись"},
+      {w:"ПАТ",h:"Нічия коли гравець не може зробити хід"},
+      {w:"ДЕБЮТ",h:"Початкова стадія шахової партії"},
+      {w:"ЕНДШПІЛЬ",h:"Завершальна стадія партії"},
+      {w:"РОКІРОВКА",h:"Спеціальний хід короля і тури"},
+      {w:"ДІАГОНАЛЬ",h:"Лінія клітинок що йде по косій"},
+      {w:"ТАКТИКА",h:"Короткострокові комбінації в грі"},
+      {w:"СТРАТЕГІЯ",h:"Довгостроковий план гри"},
+      {w:"ЖЕРТВА",h:"Навмисна відмова від фігури задля вигоди"},
+      {w:"ПОЗИЦІЯ",h:"Розташування фігур на дошці"},
+      {w:"ТУРНІР",h:"Змагання між шахістами"},
+      {w:"ГРОСМЕЙСТЕР",h:"Найвищий шаховий титул"},
+      {w:"ПАРТІЯ",h:"Одна гра в шахи від початку до кінця"},
+      {w:"АТАКА",h:"Агресивні дії проти суперника"},
+      {w:"ЗАХИСТ",h:"Оборонні дії проти загроз суперника"},
+      {w:"ВЕРТИКАЛЬ",h:"Лінія клітинок від першого до восьмого ряду"},
+    ]
+  },
+  en:{
+    general:[
+      {w:"COMPUTER",h:"Electronic device for processing information"},
+      {w:"TELEPHONE",h:"Device for communicating at a distance"},
+      {w:"LIBRARY",h:"Place where books are stored and borrowed"},
+      {w:"UNIVERSITY",h:"Higher education institution"},
+      {w:"AUTOMOBILE",h:"Vehicle powered by an engine"},
+      {w:"NATURE",h:"The natural world around us"},
+      {w:"MUSIC",h:"Art of organized sounds and melodies"},
+      {w:"CINEMA",h:"Place for watching films on a big screen"},
+      {w:"JOURNEY",h:"Travel from one place to another"},
+      {w:"HORIZON",h:"Line where sky meets the earth"},
+      {w:"OCEAN",h:"The largest body of salt water on Earth"},
+      {w:"MOUNTAIN",h:"Large natural elevation of the earth's surface"},
+      {w:"BUTTERFLY",h:"Flying insect with large colorful wings"},
+      {w:"ADVENTURE",h:"An exciting or unusual experience"},
+      {w:"CHOCOLATE",h:"Sweet food made from cacao beans"},
+      {w:"RAINBOW",h:"Colorful arc that appears after rain"},
+      {w:"PLANET",h:"Celestial body orbiting a star"},
+      {w:"DOLPHIN",h:"Highly intelligent marine mammal"},
+      {w:"VOLCANO",h:"Mountain from which lava erupts"},
+      {w:"PYRAMID",h:"Ancient monumental structure in Egypt"},
+      {w:"SYMPHONY",h:"Large musical composition for an orchestra"},
+      {w:"DEMOCRACY",h:"System of government by the people"},
+      {w:"MATHEMATICS",h:"Science of numbers shapes and patterns"},
+      {w:"GEOGRAPHY",h:"Science of Earth's surface and features"},
+      {w:"ASTRONOMY",h:"Science of stars planets and space"},
+      {w:"MEDICINE",h:"Science and practice of treating diseases"},
+      {w:"CROCODILE",h:"Large reptile living near water"},
+      {w:"TELESCOPE",h:"Instrument for observing distant objects in space"},
+      {w:"STADIUM",h:"Large sports venue with seating for spectators"},
+      {w:"REVOLUTION",h:"Fundamental change in society or government"},
+    ],
+    chess:[
+      {w:"CHECKMATE",h:"End of game — king cannot escape check"},
+      {w:"GAMBIT",h:"Sacrificing material for initiative or position"},
+      {w:"CASTLING",h:"Special defensive move of king and rook"},
+      {w:"BISHOP",h:"Piece that moves diagonally across the board"},
+      {w:"KNIGHT",h:"Piece that moves in an L-shape"},
+      {w:"ROOK",h:"Piece that moves in straight lines"},
+      {w:"PAWN",h:"The weakest but most numerous piece"},
+      {w:"QUEEN",h:"The most powerful piece on the board"},
+      {w:"KING",h:"The most important piece you must protect"},
+      {w:"STALEMATE",h:"Draw when a player has no legal moves"},
+      {w:"OPENING",h:"The initial phase of a chess game"},
+      {w:"ENDGAME",h:"The final stage of a chess game"},
+      {w:"DIAGONAL",h:"Line of squares running corner to corner"},
+      {w:"STRATEGY",h:"Long-term plan guiding overall play"},
+      {w:"SACRIFICE",h:"Intentionally giving up material for compensation"},
+      {w:"TOURNAMENT",h:"Competition between multiple chess players"},
+      {w:"GRANDMASTER",h:"The highest title in competitive chess"},
+      {w:"POSITION",h:"Arrangement of all pieces on the board"},
+      {w:"TACTICS",h:"Short-term combinations to gain advantage"},
+      {w:"PROMOTION",h:"When a pawn reaches the opponent's back rank"},
+      {w:"ZUGZWANG",h:"When any move you make worsens your position"},
+      {w:"DEFENSE",h:"Protective actions against opponent threats"},
+      {w:"FORK",h:"Attacking two enemy pieces simultaneously"},
+      {w:"PIN",h:"Restricting a piece from moving due to a threat behind it"},
+    ]
+  }
+};
+
+const KB_UK=[
+  ['А','Б','В','Г','Ґ','Д','Е','Є','Ж','З'],
+  ['И','І','Ї','Й','К','Л','М','Н','О','П'],
+  ['Р','С','Т','У','Ф','Х','Ц','Ч','Ш','Щ'],
+  ['Ь','Ю','Я']
+];
+const KB_EN=[
+  ['A','B','C','D','E','F','G','H','I','J','K','L','M'],
+  ['N','O','P','Q','R','S','T','U','V','W','X','Y','Z']
+];
+const PARTS=['ph','pb','pla','pra','pll','prl'];
+const MAX_WRONG=6;
+
+let lang='uk',cat='general',timerMax=60;
+let word='',hint='',guessed=new Set(),wrong=0,over=false;
+let wins=0,losses=0,timerVal=0,timerInt=null,usedWords=new Set();
+
+// Setup toggle groups
+['gLang','gCat','gTime'].forEach(id=>{
+  document.getElementById(id).querySelectorAll('.opt').forEach(b=>{
+    b.addEventListener('click',()=>{
+      document.getElementById(id).querySelectorAll('.opt').forEach(x=>x.classList.remove('sel'));
+      b.classList.add('sel');
+      if(id==='gLang') lang=b.dataset.v;
+      if(id==='gCat') cat=b.dataset.v;
+      if(id==='gTime') timerMax=+b.dataset.v;
+    });
+  });
+});
+
+function startGame(){
+  wins=0;losses=0;usedWords.clear();
+  document.getElementById('sWin').textContent='0';
+  document.getElementById('sLoss').textContent='0';
+  document.getElementById('start').classList.remove('on');
+  document.getElementById('game').classList.add('on');
+  pickWord();
+}
+
+function pickWord(){
+  const list=WORDS[lang][cat];
+  let avail=list.filter(x=>!usedWords.has(x.w));
+  if(!avail.length){usedWords.clear();avail=list;}
+  const e=avail[Math.floor(Math.random()*avail.length)];
+  word=e.w; hint=e.h;
+  usedWords.add(word);
+  guessed=new Set(); wrong=0; over=false;
+  renderGame();
+  startTimer();
+}
+
+function renderGame(){
+  // Labels
+  const uk=lang==='uk';
+  document.getElementById('lWin').textContent=uk?'✓ Перемог':'✓ Wins';
+  document.getElementById('lLoss').textContent=uk?'✗ Поразок':'✗ Losses';
+  const tags={uk:{general:'Загальні',chess:'Шахи'},en:{general:'General',chess:'Chess'}};
+  document.getElementById('cattag').textContent=tags[lang][cat];
+  // Hangman reset
+  PARTS.forEach(id=>document.getElementById(id).setAttribute('opacity','0'));
+  // Mistakes dots
+  const m=document.getElementById('mist');
+  m.innerHTML='';
+  for(let i=0;i<MAX_WRONG;i++){
+    const d=document.createElement('div');
+    d.className='dot';d.id='dot'+i;m.appendChild(d);
+  }
+  renderWord();
+  document.getElementById('htext').textContent=hint;
+  renderKeyboard();
+}
+
+function renderWord(){
+  const wd=document.getElementById('wdisp');
+  wd.innerHTML='';
+  [...word].forEach(ch=>{
+    const s=document.createElement('div');
+    s.className='slot';
+    if(guessed.has(ch)){s.textContent=ch;s.classList.add('ok');}
+    wd.appendChild(s);
+  });
+}
+
+function renderKeyboard(){
+  const kb=document.getElementById('kb');
+  kb.innerHTML='';
+  const rows=lang==='uk'?KB_UK:KB_EN;
+  rows.forEach(row=>{
+    const r=document.createElement('div');r.className='kbr';
+    row.forEach(ch=>{
+      const b=document.createElement('button');
+      b.className='k';b.textContent=ch;
+      b.onclick=()=>guess(ch,b);
+      if(guessed.has(ch)){
+        b.disabled=true;
+        b.classList.add(word.includes(ch)?'ok':'no');
+      }
+      r.appendChild(b);
+    });
+    kb.appendChild(r);
+  });
+}
+
+function guess(ch,btn){
+  if(over||guessed.has(ch)) return;
+  guessed.add(ch);
+  btn.disabled=true;
+  if(word.includes(ch)){
+    btn.classList.add('ok');
+    renderWord();
+    if([...word].every(c=>guessed.has(c))) endGame(true);
+  } else {
+    btn.classList.add('no');
+    document.getElementById('dot'+wrong).classList.add('gone');
+    document.getElementById(PARTS[wrong]).setAttribute('opacity','1');
+    wrong++;
+    if(wrong>=MAX_WRONG) endGame(false);
+  }
+}
+
+function startTimer(){
+  clearInterval(timerInt);
+  timerVal=timerMax;
+  updateTimerUI();
+  timerInt=setInterval(()=>{
+    timerVal--;
+    updateTimerUI();
+    if(timerVal<=0){clearInterval(timerInt);endGame(false);}
+  },1000);
+}
+
+function updateTimerUI(){
+  const el=document.getElementById('tmrn');
+  el.textContent=timerVal;
+  el.className='tmrn';
+  if(timerVal<=10) el.classList.add('danger');
+  else if(timerVal<=20) el.classList.add('warn');
+}
+
+function revealMissed(){
+  const slots=document.getElementById('wdisp').children;
+  [...word].forEach((ch,i)=>{
+    if(!guessed.has(ch)){
+      slots[i].textContent=ch;
+      slots[i].classList.add('miss');
+    }
+  });
+}
+
+function endGame(won){
+  if(over) return;
+  over=true;
+  clearInterval(timerInt);
+  document.getElementById('kb').querySelectorAll('.k').forEach(b=>b.disabled=true);
+  if(won) wins++; else{losses++;revealMissed();}
+  document.getElementById('sWin').textContent=wins;
+  document.getElementById('sLoss').textContent=losses;
+  const uk=lang==='uk';
+  document.getElementById('ovemoji').textContent=won?'🎉':'💀';
+  document.getElementById('ovtitle').textContent=won?(uk?'Вгадав!':'You got it!'):(uk?'Програш…':'Game over…');
+  document.getElementById('ovword').innerHTML=(uk?'Слово: ':'Word: ')+'<strong>'+word+'</strong>';
+  document.getElementById('ov').classList.add('on');
+}
+
+function nextWord(){
+  document.getElementById('ov').classList.remove('on');
+  pickWord();
+}
+
+function goBack(){
+  clearInterval(timerInt);
+  document.getElementById('ov').classList.remove('on');
+  document.getElementById('game').classList.remove('on');
+  document.getElementById('start').classList.add('on');
+}
+</script>
+</body>
+</html>
