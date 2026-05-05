@@ -2,125 +2,112 @@
 <html lang="uk">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Шибениця / Hangman</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
 <style>
-*{box-sizing:border-box;margin:0;padding:0}
-:root{--bg:#0d0d14;--card:#16161f;--brd:#252535;--txt:#eeeef5;--mut:#6668a0;--acc:#7c68f0;--grn:#4de896;--red:#f0607a;--yel:#f0c040}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d0d14;--card:#16161f;--brd:#252535;--txt:#eeeef5;
+  --mut:#6668a0;--acc:#7c68f0;--grn:#4de896;--red:#f0607a;--yel:#f0c040
+}
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
-.screen{display:none}
-.screen.on{display:flex;flex-direction:column;align-items:center}
-
-/* START */
-#start{gap:20px;max-width:400px;width:100%;padding:32px 0}
-.logo{font-size:2.2rem;font-weight:800;letter-spacing:-1px}
+.screen{display:none}.screen.on{display:flex;flex-direction:column;align-items:center}
+#start{gap:18px;max-width:420px;width:100%;padding:28px 0}
+.logo{font-size:2.1rem;font-weight:800;letter-spacing:-1px;text-align:center}
 .logo em{color:var(--acc);font-style:normal}
-.sub{color:var(--mut);font-size:.88rem;text-align:center}
-.lbl{font-size:.7rem;text-transform:uppercase;letter-spacing:2px;color:var(--mut);align-self:flex-start}
-.grp{display:flex;gap:8px;width:100%}
-.opt{flex:1;padding:11px 8px;border:1.5px solid var(--brd);border-radius:10px;background:var(--card);color:var(--mut);font:inherit;font-size:.88rem;cursor:pointer;transition:all .18s;text-align:center}
+.sub{color:var(--mut);font-size:.85rem;text-align:center}
+.lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--mut);align-self:flex-start}
+.grp{display:flex;gap:7px;width:100%}
+.opt{flex:1;padding:10px 6px;border:1.5px solid var(--brd);border-radius:10px;background:var(--card);color:var(--mut);font:inherit;font-size:.83rem;cursor:pointer;transition:all .15s;text-align:center}
 .opt:hover{border-color:var(--acc);color:var(--txt)}
 .opt.sel{border-color:var(--acc);background:rgba(124,104,240,.14);color:var(--txt)}
-.play{width:100%;padding:15px;border-radius:12px;background:var(--acc);border:none;color:#fff;font:inherit;font-size:1.05rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s}
+.play{width:100%;padding:14px;border-radius:12px;background:var(--acc);border:none;color:#fff;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;transition:opacity .2s,transform .1s}
 .play:hover{opacity:.88;transform:translateY(-1px)}
+.tg-badge{display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(0,136,204,.12);border:1.5px solid rgba(0,136,204,.25);border-radius:10px;font-size:.8rem;color:#4db8f0;width:100%;justify-content:center}
 
-/* GAME */
-#game{gap:12px;max-width:500px;width:100%;padding:20px 0}
+#game{gap:10px;max-width:500px;width:100%;padding:16px 0}
 .topbar{display:flex;justify-content:space-between;align-items:center;width:100%}
-.scores{display:flex;gap:18px}
+.scores{display:flex;gap:16px}
 .sc{text-align:center}
-.scn{font-size:1.35rem;font-weight:800}
-.scn.g{color:var(--grn)}
-.scn.r{color:var(--red)}
-.scl{font-size:.65rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
-.tmr{display:flex;align-items:center;gap:6px;background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:7px 14px}
-.tmrn{font-size:1.25rem;font-weight:800;min-width:30px;text-align:center;font-variant-numeric:tabular-nums;transition:color .3s}
-.tmrn.warn{color:var(--yel)}
-.tmrn.danger{color:var(--red)}
-.cattag{font-size:.7rem;text-transform:uppercase;letter-spacing:1.5px;background:rgba(124,104,240,.13);color:var(--acc);border-radius:6px;padding:3px 10px}
-.svgwrap{width:170px;height:160px}
-.mistakes{display:flex;gap:7px}
-.dot{width:9px;height:9px;border-radius:50%;background:var(--red);transition:background .3s}
+.scn{font-size:1.3rem;font-weight:800}
+.scn.g{color:var(--grn)}.scn.r{color:var(--red)}
+.scl{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
+.tmr{display:flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:6px 12px}
+.tmrn{font-size:1.2rem;font-weight:800;min-width:28px;text-align:center;font-variant-numeric:tabular-nums;transition:color .3s}
+.tmrn.warn{color:var(--yel)}.tmrn.danger{color:var(--red)}
+.cattag{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;background:rgba(124,104,240,.13);color:var(--acc);border-radius:6px;padding:3px 10px}
+.svgwrap{width:160px;height:150px}
+.mistakes{display:flex;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--red);transition:background .3s}
 .dot.gone{background:var(--brd)}
-.word{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
-.slot{width:28px;min-height:32px;text-align:center;border-bottom:2.5px solid var(--brd);padding-bottom:4px;font-size:1.15rem;font-weight:700;transition:all .3s}
-.slot.ok{border-color:var(--acc);color:var(--txt)}
-.slot.miss{border-color:var(--red);color:var(--red)}
-.hint{background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:9px 14px;font-size:.82rem;color:var(--mut);width:100%;text-align:center}
+.word{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;padding:0 4px}
+.slot{min-width:22px;min-height:30px;text-align:center;border-bottom:2.5px solid var(--brd);padding-bottom:3px;font-size:1.05rem;font-weight:700;transition:all .3s}
+.slot.ok{border-color:var(--acc);color:var(--txt)}.slot.miss{border-color:var(--red);color:var(--red)}
+.hint{background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:8px 13px;font-size:.8rem;color:var(--mut);width:100%;text-align:center}
 .hint b{color:var(--txt);font-weight:500}
-.kb{width:100%;display:flex;flex-direction:column;gap:5px}
-.kbr{display:flex;gap:4px;justify-content:center;flex-wrap:wrap}
-.k{padding:7px 8px;min-width:30px;border:1.5px solid var(--brd);border-radius:7px;background:var(--card);color:var(--txt);font:inherit;font-size:.78rem;font-weight:600;cursor:pointer;transition:all .13s}
+.kb{width:100%;display:flex;flex-direction:column;gap:4px}
+.kbr{display:flex;gap:3px;justify-content:center;flex-wrap:wrap}
+.k{padding:6px 7px;min-width:28px;border:1.5px solid var(--brd);border-radius:7px;background:var(--card);color:var(--txt);font:inherit;font-size:.75rem;font-weight:600;cursor:pointer;transition:all .12s}
 .k:hover:not(:disabled){border-color:var(--acc);color:var(--acc)}
 .k:disabled{opacity:.18;cursor:default}
 .k.ok{border-color:var(--grn)!important;color:var(--grn)!important;background:rgba(77,232,150,.09);opacity:1!important}
 .k.no{border-color:var(--red)!important;color:var(--red)!important;background:rgba(240,96,122,.07);opacity:1!important}
-.backbtn{background:transparent;border:1.5px solid var(--brd);border-radius:9px;padding:9px 18px;color:var(--mut);cursor:pointer;font:inherit;font-size:.88rem;transition:all .2s}
+.backbtn{background:transparent;border:1.5px solid var(--brd);border-radius:9px;padding:8px 16px;color:var(--mut);cursor:pointer;font:inherit;font-size:.85rem;transition:all .2s}
 .backbtn:hover{border-color:var(--mut);color:var(--txt)}
-
-/* OVERLAY */
-.ov{position:fixed;inset:0;background:rgba(10,10,18,.88);display:flex;align-items:center;justify-content:center;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(6px)}
+.ov{position:fixed;inset:0;background:rgba(10,10,18,.9);display:flex;align-items:center;justify-content:center;z-index:99;opacity:0;pointer-events:none;transition:opacity .3s;backdrop-filter:blur(8px)}
 .ov.on{opacity:1;pointer-events:all}
-.ovcard{background:var(--card);border:1.5px solid var(--brd);border-radius:18px;padding:32px 36px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px;max-width:320px;width:90%}
-.ovemoji{font-size:2.8rem}
-.ovtitle{font-size:1.5rem;font-weight:800}
-.ovword{color:var(--mut);font-size:.9rem}
-.ovword strong{color:var(--acc);font-size:1.05rem}
-@keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.shake{animation:shake .4s ease}
+.ovcard{background:var(--card);border:1.5px solid var(--brd);border-radius:18px;padding:28px 32px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:12px;max-width:310px;width:90%}
+.ovemoji{font-size:2.6rem}
+.ovtitle{font-size:1.4rem;font-weight:800}
+.ovword{color:var(--mut);font-size:.88rem}
+.ovword strong{color:var(--acc);font-size:1rem}
+.ovscore{font-size:.78rem;color:var(--mut);display:flex;gap:16px;justify-content:center}
+.ovscore span b{color:var(--grn)}
+.ovscore span b.r{color:var(--red)}
 </style>
 </head>
 <body>
 
-<!-- START SCREEN -->
 <div class="screen on" id="start">
-  <div class="logo">Шибе<em>ниця</em> <span style="font-size:.9rem;opacity:.35">/ Hangman</span></div>
-  <p class="sub">Вгадай слово за літерами · Guess the word letter by letter</p>
-
+  <div class="logo">Шибе<em>ниця</em> <span style="font-size:.85rem;opacity:.35">/ Hangman</span></div>
+  <p class="sub">Вгадай слово за літерами · Guess word by letters</p>
+  <div class="tg-badge" id="tgbadge" style="display:none">✈️ Запущено в Telegram · Running in Telegram</div>
   <div class="lbl">Мова / Language</div>
   <div class="grp" id="gLang">
     <button class="opt sel" data-v="uk">🇺🇦 Українська</button>
     <button class="opt" data-v="en">🇬🇧 English</button>
   </div>
-
   <div class="lbl">Категорія / Category</div>
   <div class="grp" id="gCat">
     <button class="opt sel" data-v="general">📖 Загальні / General</button>
     <button class="opt" data-v="chess">♟ Шахи / Chess</button>
   </div>
-
   <div class="lbl">Час на слово / Time per word</div>
   <div class="grp" id="gTime">
-    <button class="opt" data-v="30">30с / 30s</button>
-    <button class="opt sel" data-v="60">60с / 60s</button>
-    <button class="opt" data-v="90">90с / 90s</button>
+    <button class="opt" data-v="30">30с</button>
+    <button class="opt sel" data-v="60">60с</button>
+    <button class="opt" data-v="90">90с</button>
+    <button class="opt" data-v="999">∞</button>
   </div>
-
   <button class="play" onclick="startGame()">Грати → / Play →</button>
 </div>
 
-<!-- GAME SCREEN -->
 <div class="screen" id="game">
   <div class="topbar">
     <div class="scores">
       <div class="sc"><div class="scn g" id="sWin">0</div><div class="scl" id="lWin">✓ Перемог</div></div>
       <div class="sc"><div class="scn r" id="sLoss">0</div><div class="scl" id="lLoss">✗ Поразок</div></div>
     </div>
-    <div class="tmr">
-      <span style="color:var(--mut);font-size:.8rem">⏱</span>
-      <div class="tmrn" id="tmrn">60</div>
-    </div>
+    <div class="tmr"><span style="color:var(--mut);font-size:.75rem">⏱</span><div class="tmrn" id="tmrn">60</div></div>
   </div>
-
   <div class="cattag" id="cattag">Загальні</div>
-
   <div class="svgwrap">
     <svg id="hsvg" viewBox="0 0 170 160" fill="none" xmlns="http://www.w3.org/2000/svg">
       <line x1="15" y1="154" x2="155" y2="154" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
       <line x1="52" y1="154" x2="52" y2="6" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
       <line x1="52" y1="6" x2="108" y2="6" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
       <line x1="108" y1="6" x2="108" y2="24" stroke="#2a2a3a" stroke-width="4" stroke-linecap="round"/>
-      <!-- person parts -->
       <circle id="ph" cx="108" cy="38" r="13" stroke="#f0607a" stroke-width="2.5" opacity="0"/>
       <line id="pb" x1="108" y1="51" x2="108" y2="96" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
       <line id="pla" x1="108" y1="65" x2="86" y2="88" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
@@ -129,7 +116,6 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
       <line id="prl" x1="108" y1="96" x2="130" y2="126" stroke="#f0607a" stroke-width="2.5" stroke-linecap="round" opacity="0"/>
     </svg>
   </div>
-
   <div class="mistakes" id="mist"></div>
   <div class="word" id="wdisp"></div>
   <div class="hint">💡 <b id="htext"></b></div>
@@ -137,139 +123,346 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
   <button class="backbtn" onclick="goBack()">← Меню</button>
 </div>
 
-<!-- RESULT OVERLAY -->
 <div class="ov" id="ov">
   <div class="ovcard">
     <div class="ovemoji" id="ovemoji"></div>
     <div class="ovtitle" id="ovtitle"></div>
     <div class="ovword" id="ovword"></div>
-    <button class="play" style="width:100%;margin-top:6px" onclick="nextWord()">Ще слово · Next word →</button>
+    <div class="ovscore"><span>✓ <b id="ovW">0</b></span><span>✗ <b class="r" id="ovL">0</b></span></div>
+    <button class="play" style="width:100%;margin-top:4px" onclick="nextWord()">Ще слово · Next →</button>
     <button class="backbtn" style="width:100%" onclick="goBack()">← Меню</button>
   </div>
 </div>
 
 <script>
-const WORDS = {
-  uk:{
-    general:[
-      {w:"ТЕЛЕФОН",h:"Пристрій для спілкування на відстані"},
-      {w:"БІБЛІОТЕКА",h:"Місце де зберігаються і видаються книги"},
-      {w:"УНІВЕРСИТЕТ",h:"Вищий навчальний заклад"},
-      {w:"АВТОМОБІЛЬ",h:"Транспортний засіб з двигуном"},
-      {w:"ПРИРОДА",h:"Навколишній світ без людини"},
-      {w:"МУЗИКА",h:"Мистецтво звуків і мелодій"},
-      {w:"КІНОТЕАТР",h:"Місце де дивляться фільми на великому екрані"},
-      {w:"ПОДОРОЖ",h:"Переміщення до інших місць"},
-      {w:"ГОРИЗОНТ",h:"Лінія де небо зустрічається із землею"},
-      {w:"ОКЕАН",h:"Найбільший водний простір на планеті"},
-      {w:"МЕТЕЛИК",h:"Літаюча комаха з яскравими крилами"},
-      {w:"ШОКОЛАД",h:"Солодощі виготовлені з какао"},
-      {w:"ВЕСЕЛКА",h:"Різнокольорова дуга після дощу"},
-      {w:"МІСЯЦЬ",h:"Природний супутник Землі"},
-      {w:"ПЛАНЕТА",h:"Небесне тіло що обертається навколо зірки"},
-      {w:"ДЕЛЬФІН",h:"Розумний морський ссавець"},
-      {w:"ВУЛКАН",h:"Гора з якої витікає лава"},
-      {w:"ПІРАМІДА",h:"Стародавня споруда єгиптян"},
-      {w:"СКРИПКА",h:"Струнний музичний інструмент"},
-      {w:"МАТЕМАТИКА",h:"Наука про числа і фігури"},
-      {w:"ГЕОГРАФІЯ",h:"Наука про поверхню Землі"},
-      {w:"АСТРОНОМІЯ",h:"Наука про зірки і планети"},
-      {w:"МЕДИЦИНА",h:"Наука про лікування хвороб"},
-      {w:"ЧЕРЕПАХА",h:"Повільна рептилія в панцирі"},
-      {w:"КРОКОДИЛ",h:"Велика рептилія що живе біля води"},
-      {w:"ТЕЛЕСКОП",h:"Прилад для спостереження за зірками"},
-      {w:"СТАДІОН",h:"Спортивна споруда для глядачів"},
-      {w:"СИМФОНІЯ",h:"Великий музичний твір для оркестру"},
-      {w:"АРХІТЕКТУРА",h:"Мистецтво проектування та будівництва"},
-      {w:"ДЕМОКРАТІЯ",h:"Форма правління де влада належить народу"},
-    ],
-    chess:[
-      {w:"ШАХИ",h:"Стратегічна настільна гра для двох гравців"},
-      {w:"ФЕРЗЬ",h:"Найсильніша фігура на дошці"},
-      {w:"КОРОЛЬ",h:"Головна фігура яку треба захищати"},
-      {w:"ТУРА",h:"Фігура що ходить по прямих лініях"},
-      {w:"СЛОН",h:"Фігура що ходить по діагоналях"},
-      {w:"КІНЬ",h:"Фігура що стрибає буквою Г"},
-      {w:"ПІШАК",h:"Найслабша але важлива фігура"},
-      {w:"ГАМБІТ",h:"Жертва матеріалу заради ініціативи"},
-      {w:"МАТ",h:"Кінець гри коли король не може врятуватись"},
-      {w:"ПАТ",h:"Нічия коли гравець не може зробити хід"},
-      {w:"ДЕБЮТ",h:"Початкова стадія шахової партії"},
-      {w:"ЕНДШПІЛЬ",h:"Завершальна стадія партії"},
-      {w:"РОКІРОВКА",h:"Спеціальний хід короля і тури"},
-      {w:"ДІАГОНАЛЬ",h:"Лінія клітинок що йде по косій"},
-      {w:"ТАКТИКА",h:"Короткострокові комбінації в грі"},
-      {w:"СТРАТЕГІЯ",h:"Довгостроковий план гри"},
-      {w:"ЖЕРТВА",h:"Навмисна відмова від фігури задля вигоди"},
-      {w:"ПОЗИЦІЯ",h:"Розташування фігур на дошці"},
-      {w:"ТУРНІР",h:"Змагання між шахістами"},
-      {w:"ГРОСМЕЙСТЕР",h:"Найвищий шаховий титул"},
-      {w:"ПАРТІЯ",h:"Одна гра в шахи від початку до кінця"},
-      {w:"АТАКА",h:"Агресивні дії проти суперника"},
-      {w:"ЗАХИСТ",h:"Оборонні дії проти загроз суперника"},
-      {w:"ВЕРТИКАЛЬ",h:"Лінія клітинок від першого до восьмого ряду"},
-    ]
-  },
-  en:{
-    general:[
-      {w:"COMPUTER",h:"Electronic device for processing information"},
-      {w:"TELEPHONE",h:"Device for communicating at a distance"},
-      {w:"LIBRARY",h:"Place where books are stored and borrowed"},
-      {w:"UNIVERSITY",h:"Higher education institution"},
-      {w:"AUTOMOBILE",h:"Vehicle powered by an engine"},
-      {w:"NATURE",h:"The natural world around us"},
-      {w:"MUSIC",h:"Art of organized sounds and melodies"},
-      {w:"CINEMA",h:"Place for watching films on a big screen"},
-      {w:"JOURNEY",h:"Travel from one place to another"},
-      {w:"HORIZON",h:"Line where sky meets the earth"},
-      {w:"OCEAN",h:"The largest body of salt water on Earth"},
-      {w:"MOUNTAIN",h:"Large natural elevation of the earth's surface"},
-      {w:"BUTTERFLY",h:"Flying insect with large colorful wings"},
-      {w:"ADVENTURE",h:"An exciting or unusual experience"},
-      {w:"CHOCOLATE",h:"Sweet food made from cacao beans"},
-      {w:"RAINBOW",h:"Colorful arc that appears after rain"},
-      {w:"PLANET",h:"Celestial body orbiting a star"},
-      {w:"DOLPHIN",h:"Highly intelligent marine mammal"},
-      {w:"VOLCANO",h:"Mountain from which lava erupts"},
-      {w:"PYRAMID",h:"Ancient monumental structure in Egypt"},
-      {w:"SYMPHONY",h:"Large musical composition for an orchestra"},
-      {w:"DEMOCRACY",h:"System of government by the people"},
-      {w:"MATHEMATICS",h:"Science of numbers shapes and patterns"},
-      {w:"GEOGRAPHY",h:"Science of Earth's surface and features"},
-      {w:"ASTRONOMY",h:"Science of stars planets and space"},
-      {w:"MEDICINE",h:"Science and practice of treating diseases"},
-      {w:"CROCODILE",h:"Large reptile living near water"},
-      {w:"TELESCOPE",h:"Instrument for observing distant objects in space"},
-      {w:"STADIUM",h:"Large sports venue with seating for spectators"},
-      {w:"REVOLUTION",h:"Fundamental change in society or government"},
-    ],
-    chess:[
-      {w:"CHECKMATE",h:"End of game — king cannot escape check"},
-      {w:"GAMBIT",h:"Sacrificing material for initiative or position"},
-      {w:"CASTLING",h:"Special defensive move of king and rook"},
-      {w:"BISHOP",h:"Piece that moves diagonally across the board"},
-      {w:"KNIGHT",h:"Piece that moves in an L-shape"},
-      {w:"ROOK",h:"Piece that moves in straight lines"},
-      {w:"PAWN",h:"The weakest but most numerous piece"},
-      {w:"QUEEN",h:"The most powerful piece on the board"},
-      {w:"KING",h:"The most important piece you must protect"},
-      {w:"STALEMATE",h:"Draw when a player has no legal moves"},
-      {w:"OPENING",h:"The initial phase of a chess game"},
-      {w:"ENDGAME",h:"The final stage of a chess game"},
-      {w:"DIAGONAL",h:"Line of squares running corner to corner"},
-      {w:"STRATEGY",h:"Long-term plan guiding overall play"},
-      {w:"SACRIFICE",h:"Intentionally giving up material for compensation"},
-      {w:"TOURNAMENT",h:"Competition between multiple chess players"},
-      {w:"GRANDMASTER",h:"The highest title in competitive chess"},
-      {w:"POSITION",h:"Arrangement of all pieces on the board"},
-      {w:"TACTICS",h:"Short-term combinations to gain advantage"},
-      {w:"PROMOTION",h:"When a pawn reaches the opponent's back rank"},
-      {w:"ZUGZWANG",h:"When any move you make worsens your position"},
-      {w:"DEFENSE",h:"Protective actions against opponent threats"},
-      {w:"FORK",h:"Attacking two enemy pieces simultaneously"},
-      {w:"PIN",h:"Restricting a piece from moving due to a threat behind it"},
-    ]
+// ─── Telegram WebApp init ───────────────────────────────────────────────────
+const tg = window.Telegram?.WebApp;
+if(tg){
+  tg.ready();
+  tg.expand();
+  document.getElementById('tgbadge').style.display='flex';
+  if(tg.colorScheme==='light'){
+    document.documentElement.style.setProperty('--bg','#f0f0f8');
+    document.documentElement.style.setProperty('--card','#ffffff');
+    document.documentElement.style.setProperty('--brd','#dddde8');
+    document.documentElement.style.setProperty('--txt','#111122');
+    document.documentElement.style.setProperty('--mut','#888899');
   }
+  tg.BackButton.onClick(()=>{ if(document.getElementById('game').classList.contains('on')) goBack(); });
+}
+
+// ─── Word lists ─────────────────────────────────────────────────────────────
+const WORDS={
+uk:{
+general:[
+  {w:"ТЕЛЕФОН",h:"Пристрій для спілкування на відстані"},
+  {w:"БІБЛІОТЕКА",h:"Місце де зберігаються і видаються книги"},
+  {w:"УНІВЕРСИТЕТ",h:"Вищий навчальний заклад"},
+  {w:"АВТОМОБІЛЬ",h:"Транспортний засіб з двигуном"},
+  {w:"ПРИРОДА",h:"Навколишній світ без людини"},
+  {w:"МУЗИКА",h:"Мистецтво звуків і мелодій"},
+  {w:"КІНОТЕАТР",h:"Місце де дивляться фільми"},
+  {w:"ПОДОРОЖ",h:"Переміщення до інших місць"},
+  {w:"ГОРИЗОНТ",h:"Лінія де небо зустрічається із землею"},
+  {w:"ОКЕАН",h:"Найбільший водний простір на планеті"},
+  {w:"МЕТЕЛИК",h:"Літаюча комаха з яскравими крилами"},
+  {w:"ШОКОЛАД",h:"Солодощі виготовлені з какао"},
+  {w:"ВЕСЕЛКА",h:"Різнокольорова дуга після дощу"},
+  {w:"МІСЯЦЬ",h:"Природний супутник Землі"},
+  {w:"ПЛАНЕТА",h:"Небесне тіло що обертається навколо зірки"},
+  {w:"ДЕЛЬФІН",h:"Розумний морський ссавець"},
+  {w:"ВУЛКАН",h:"Гора з якої витікає лава"},
+  {w:"ПІРАМІДА",h:"Стародавня споруда єгиптян"},
+  {w:"СКРИПКА",h:"Струнний музичний інструмент"},
+  {w:"МАТЕМАТИКА",h:"Наука про числа і фігури"},
+  {w:"ГЕОГРАФІЯ",h:"Наука про поверхню Землі"},
+  {w:"АСТРОНОМІЯ",h:"Наука про зірки і планети"},
+  {w:"МЕДИЦИНА",h:"Наука про лікування хвороб"},
+  {w:"ЧЕРЕПАХА",h:"Повільна рептилія в панцирі"},
+  {w:"КРОКОДИЛ",h:"Велика рептилія що живе біля води"},
+  {w:"ТЕЛЕСКОП",h:"Прилад для спостереження за зірками"},
+  {w:"СТАДІОН",h:"Спортивна споруда для глядачів"},
+  {w:"СИМФОНІЯ",h:"Великий музичний твір для оркестру"},
+  {w:"АРХІТЕКТУРА",h:"Мистецтво проектування та будівництва"},
+  {w:"ДЕМОКРАТІЯ",h:"Форма правління де влада належить народу"},
+  {w:"КОМП'ЮТЕР",h:"Електронний пристрій для обробки даних"},
+  {w:"ІНТЕРНЕТ",h:"Глобальна мережа комп'ютерів"},
+  {w:"БЛИСКАВКА",h:"Розряд електрики під час грози"},
+  {w:"ЗЕМЛЕТРУС",h:"Коливання земної кори"},
+  {w:"ДИНОЗАВР",h:"Стародавня вимерла рептилія"},
+  {w:"ЄНОТ",h:"Маленький хутровий ссавець з маскою на морді"},
+  {w:"ЖИРАФ",h:"Найвища тварина у світі"},
+  {w:"СЛОН",h:"Найбільша наземна тварина"},
+  {w:"ПІНГВІН",h:"Нелітаючий птах що живе в Антарктиді"},
+  {w:"ПОЛЯРНИК",h:"Дослідник Арктики або Антарктиди"},
+  {w:"ВІТРИЛЬНИК",h:"Судно що рухається за допомогою вітру"},
+  {w:"СУБМАРИНА",h:"Підводний човен"},
+  {w:"ПАРАШУТ",h:"Пристрій для безпечного стрибка з висоти"},
+  {w:"АКВАРІУМ",h:"Скляний резервуар для риб"},
+  {w:"ЗООПАРК",h:"Місце де живуть і виставляються тварини"},
+  {w:"БОТАНІЧНИЙ",h:"Сад де вирощують рослини з усього світу"},
+  {w:"ЛАБОРАТОРІЯ",h:"Приміщення для наукових дослідів"},
+  {w:"МІКРОСКОП",h:"Прилад для розгляду дрібних об'єктів"},
+  {w:"БАРОМЕТР",h:"Прилад для вимірювання атмосферного тиску"},
+  {w:"ТЕРМОМЕТР",h:"Прилад для вимірювання температури"},
+  {w:"КОМПАС",h:"Прилад для визначення сторін світу"},
+  {w:"ПУСТЕЛЯ",h:"Безводна суха місцевість"},
+  {w:"САВАНА",h:"Тропічний степ з деревами"},
+  {w:"ТАЙГА",h:"Хвойний ліс на півночі"},
+  {w:"БОЛОТО",h:"Перезволожена ділянка землі"},
+  {w:"ВОДОСПАД",h:"Падіння води з висоти"},
+  {w:"КАНЬЙОН",h:"Глибока річкова долина з крутими стінами"},
+  {w:"СТАЛАКТИТ",h:"Кам'яний виріст що звисає зі стелі печери"},
+  {w:"КРИСТАЛ",h:"Тверде тіло з правильною формою"},
+  {w:"АЛМАЗ",h:"Найтвердіший природний мінерал"},
+  {w:"РУБІН",h:"Дорогоцінний камінь червоного кольору"},
+  {w:"СМАРАГД",h:"Дорогоцінний камінь зеленого кольору"},
+  {w:"ПЕРЛИНА",h:"Коштовність що утворюється у молюску"},
+  {w:"БУРШТИН",h:"Скам'яніла смола дерев"},
+  {w:"ФОТОГРАФІЯ",h:"Зображення отримане за допомогою камери"},
+  {w:"КІНЕМАТОГРАФ",h:"Мистецтво створення фільмів"},
+  {w:"ЖИВОПИС",h:"Мистецтво зображення за допомогою фарб"},
+  {w:"СКУЛЬПТУРА",h:"Тривимірний твір мистецтва"},
+  {w:"БАЛЕТ",h:"Театральне мистецтво танцю"},
+  {w:"ОПЕРА",h:"Музично-театральний жанр із співом"},
+  {w:"ФІЛОСОФІЯ",h:"Наука про сенс буття і мислення"},
+  {w:"ПСИХОЛОГІЯ",h:"Наука про поведінку і психіку людини"},
+  {w:"ЕКОНОМІКА",h:"Наука про виробництво і розподіл благ"},
+  {w:"ЕКОЛОГІЯ",h:"Наука про взаємодію організмів із середовищем"},
+  {w:"ГЕНЕТИКА",h:"Наука про спадковість і мінливість"},
+  {w:"ЕВОЛЮЦІЯ",h:"Поступовий розвиток живих організмів"},
+  {w:"ГРАВІТАЦІЯ",h:"Сила притягання між тілами"},
+  {w:"АТМОСФЕРА",h:"Повітряна оболонка Землі"},
+  {w:"МАГНЕТИЗМ",h:"Властивість притягувати залізо"},
+  {w:"ЕЛЕКТРИКА",h:"Вид енергії пов'язаний із зарядами"},
+  {w:"РЕАКТОР",h:"Пристрій де відбувається ядерна реакція"},
+  {w:"СУПУТНИК",h:"Об'єкт що обертається навколо планети"},
+  {w:"АСТЕРОЇД",h:"Кам'яне тіло що обертається навколо Сонця"},
+  {w:"ГАЛАКТИКА",h:"Система з мільярдів зірок"},
+  {w:"ГОРИЛА",h:"Найбільша людиноподібна мавпа"},
+  {w:"КЕНГУРУ",h:"Сумчаста тварина що стрибає"},
+  {w:"ФЛАМІНГО",h:"Птах з рожевим пір'ям і довгими ногами"},
+  {w:"ХАМЕЛЕОН",h:"Ящірка що змінює колір шкіри"},
+  {w:"МАНДРІВНИК",h:"Людина яка подорожує по світу"},
+  {w:"УНІВЕРСИТЕТ",h:"Вищий навчальний заклад"},
+  {w:"БІБЛІОГРАФІЯ",h:"Список використаних джерел та літератури"},
+  {w:"РУКОПИС",h:"Текст написаний від руки"},
+  {w:"ЕНЦИКЛОПЕДІЯ",h:"Збірник знань на різні теми"},
+  {w:"СЛОВНИК",h:"Книга що пояснює значення слів"},
+  {w:"ФУТБОЛ",h:"Командна гра у якій забивають м'яч у ворота"},
+  {w:"ТЕННІС",h:"Гра у якій відбивають м'яч ракеткою"},
+  {w:"ПЛАВАННЯ",h:"Вид спорту у воді"},
+  {w:"ВЕЛОСИПЕД",h:"Транспортний засіб на двох колесах"},
+  {w:"МАРАФОН",h:"Забіг на довгу дистанцію"},
+],
+chess:[
+  {w:"ШАХИ",h:"Стратегічна настільна гра для двох гравців"},
+  {w:"ФЕРЗЬ",h:"Найсильніша фігура на дошці"},
+  {w:"КОРОЛЬ",h:"Головна фігура яку треба захищати"},
+  {w:"ТУРА",h:"Фігура що ходить по прямих лініях"},
+  {w:"СЛОН",h:"Фігура що ходить по діагоналях"},
+  {w:"КІНЬ",h:"Фігура що стрибає буквою Г"},
+  {w:"ПІШАК",h:"Найслабша але важлива фігура"},
+  {w:"ГАМБІТ",h:"Жертва матеріалу заради ініціативи"},
+  {w:"МАТ",h:"Кінець гри коли король не може врятуватись"},
+  {w:"ПАТ",h:"Нічия коли гравець не може зробити хід"},
+  {w:"ДЕБЮТ",h:"Початкова стадія шахової партії"},
+  {w:"ЕНДШПІЛЬ",h:"Завершальна стадія партії"},
+  {w:"РОКІРОВКА",h:"Спеціальний хід короля і тури"},
+  {w:"ДІАГОНАЛЬ",h:"Лінія клітинок що йде по косій"},
+  {w:"ТАКТИКА",h:"Короткострокові комбінації в грі"},
+  {w:"СТРАТЕГІЯ",h:"Довгостроковий план гри"},
+  {w:"ЖЕРТВА",h:"Навмисна відмова від фігури задля вигоди"},
+  {w:"ПОЗИЦІЯ",h:"Розташування фігур на дошці"},
+  {w:"ТУРНІР",h:"Змагання між шахістами"},
+  {w:"ГРОСМЕЙСТЕР",h:"Найвищий шаховий титул"},
+  {w:"ПАРТІЯ",h:"Одна гра в шахи від початку до кінця"},
+  {w:"АТАКА",h:"Агресивні дії проти суперника"},
+  {w:"ЗАХИСТ",h:"Оборонні дії проти загроз суперника"},
+  {w:"ВЕРТИКАЛЬ",h:"Лінія клітинок від першого до восьмого ряду"},
+  {w:"ГОРИЗОНТАЛЬ",h:"Рядок клітинок поперек дошки"},
+  {w:"ЦУГЦВАНГ",h:"Ситуація коли будь-який хід погіршує позицію"},
+  {w:"ВИЛКА",h:"Одночасний напад на дві фігури суперника"},
+  {w:"ЗВ'ЯЗКА",h:"Фігура не може піти бо відкриє удар на короля"},
+  {w:"МІТТЕЛЬШПІЛЬ",h:"Середня стадія шахової партії"},
+  {w:"МАТЕРІАЛ",h:"Сумарна цінність фігур на дошці"},
+  {w:"ПЕРЕВАГА",h:"Краща позиція або більше матеріалу"},
+  {w:"НІЧИЯ",h:"Результат партії без переможця"},
+  {w:"ШАХОВИЙ",h:"Той що стосується гри в шахи"},
+  {w:"КЛІТИНКА",h:"Одне поле шахової дошки"},
+  {w:"КОМБІНАЦІЯ",h:"Розрахована послідовність ходів"},
+  {w:"ІНІЦІАТИВА",h:"Активна провідна роль у партії"},
+  {w:"ПРОХІДНИЙ",h:"Пішак якому не заважають ворожі пішаки"},
+  {w:"ВІДКРИТИЙ",h:"Стиль гри з активними фігурами"},
+  {w:"БЛОКАДА",h:"Обмеження пересування ворожих фігур"},
+  {w:"ТЕМП",h:"Одиниця часу або хід в шаховій партії"},
+  {w:"ФОРПОСТ",h:"Захищене поле глибоко у позиції суперника"},
+  {w:"БАТАРЕЯ",h:"Два або більше важких фігур на одній лінії"},
+  {w:"КОНТРАТАКА",h:"Відповідь на атаку суперника своєю атакою"},
+  {w:"ІЗОЛЬОВАНИЙ",h:"Пішак що не має підтримки сусідніх пішаків"},
+  {w:"ШАХОВИЙ",h:"Удар по королю який вимагає захисту"},
+  {w:"МАЙСТЕР",h:"Шаховий титул нижче від гросмейстера"},
+  {w:"РЕЙТИНГ",h:"Числова оцінка сили шахіста"},
+  {w:"БЛИСКАВКА",h:"Шахи з дуже коротким контролем часу"},
+  {w:"АНАЛІЗ",h:"Детальний розбір шахової позиції"},
+  {w:"ЕНДГРА",h:"Заключна частина партії з мало фігур"},
+  {w:"РОЗМІН",h:"Обмін фігурами однакової цінності"},
+],
+},
+en:{
+general:[
+  {w:"COMPUTER",h:"Electronic device for processing information"},
+  {w:"TELEPHONE",h:"Device for communicating at a distance"},
+  {w:"LIBRARY",h:"Place where books are stored and borrowed"},
+  {w:"UNIVERSITY",h:"Higher education institution"},
+  {w:"AUTOMOBILE",h:"Vehicle powered by an engine"},
+  {w:"NATURE",h:"The natural world around us"},
+  {w:"MUSIC",h:"Art of organized sounds and melodies"},
+  {w:"CINEMA",h:"Place for watching films on a big screen"},
+  {w:"JOURNEY",h:"Travel from one place to another"},
+  {w:"HORIZON",h:"Line where sky meets the earth"},
+  {w:"OCEAN",h:"The largest body of salt water on Earth"},
+  {w:"MOUNTAIN",h:"Large natural elevation of the earth"},
+  {w:"BUTTERFLY",h:"Flying insect with large colorful wings"},
+  {w:"ADVENTURE",h:"An exciting or unusual experience"},
+  {w:"CHOCOLATE",h:"Sweet food made from cacao beans"},
+  {w:"RAINBOW",h:"Colorful arc that appears after rain"},
+  {w:"PLANET",h:"Celestial body orbiting a star"},
+  {w:"DOLPHIN",h:"Highly intelligent marine mammal"},
+  {w:"VOLCANO",h:"Mountain from which lava erupts"},
+  {w:"PYRAMID",h:"Ancient monumental structure in Egypt"},
+  {w:"SYMPHONY",h:"Large musical composition for an orchestra"},
+  {w:"DEMOCRACY",h:"System of government by the people"},
+  {w:"MATHEMATICS",h:"Science of numbers shapes and patterns"},
+  {w:"GEOGRAPHY",h:"Science of Earth's surface and features"},
+  {w:"ASTRONOMY",h:"Science of stars planets and space"},
+  {w:"MEDICINE",h:"Science and practice of treating diseases"},
+  {w:"CROCODILE",h:"Large reptile living near water"},
+  {w:"TELESCOPE",h:"Instrument for observing distant objects in space"},
+  {w:"STADIUM",h:"Large sports venue with seating for spectators"},
+  {w:"REVOLUTION",h:"Fundamental change in society or government"},
+  {w:"INTERNET",h:"Global network connecting computers worldwide"},
+  {w:"LIGHTNING",h:"Electric discharge during a thunderstorm"},
+  {w:"EARTHQUAKE",h:"Sudden shaking of the ground"},
+  {w:"DINOSAUR",h:"Ancient extinct reptile that dominated Earth"},
+  {w:"GIRAFFE",h:"Tallest living animal on land"},
+  {w:"ELEPHANT",h:"Largest land animal on Earth"},
+  {w:"PENGUIN",h:"Flightless bird living in Antarctica"},
+  {w:"SUBMARINE",h:"Vessel designed to travel underwater"},
+  {w:"PARACHUTE",h:"Device for safely descending from height"},
+  {w:"AQUARIUM",h:"Glass tank for keeping fish and sea life"},
+  {w:"LABORATORY",h:"Room equipped for scientific experiments"},
+  {w:"MICROSCOPE",h:"Instrument for viewing tiny objects"},
+  {w:"COMPASS",h:"Instrument for determining directions"},
+  {w:"THERMOMETER",h:"Instrument for measuring temperature"},
+  {w:"BAROMETER",h:"Instrument for measuring air pressure"},
+  {w:"DESERT",h:"Dry barren area with little rainfall"},
+  {w:"SAVANNA",h:"Tropical grassland with scattered trees"},
+  {w:"WATERFALL",h:"Water falling from a height"},
+  {w:"CANYON",h:"Deep river valley with steep sides"},
+  {w:"CRYSTAL",h:"Solid with a regular geometric structure"},
+  {w:"DIAMOND",h:"The hardest natural mineral"},
+  {w:"EMERALD",h:"Precious stone of green color"},
+  {w:"PHOTOGRAPHY",h:"Art of capturing images with a camera"},
+  {w:"SCULPTURE",h:"Three-dimensional work of art"},
+  {w:"BALLET",h:"Theatrical art form of dance"},
+  {w:"PHILOSOPHY",h:"Study of the nature of existence and thought"},
+  {w:"PSYCHOLOGY",h:"Science of behavior and the human mind"},
+  {w:"ECONOMICS",h:"Science of production and distribution of wealth"},
+  {w:"ECOLOGY",h:"Study of organisms and their environment"},
+  {w:"GENETICS",h:"Science of heredity and variation"},
+  {w:"EVOLUTION",h:"Gradual development of living organisms"},
+  {w:"GRAVITY",h:"Force of attraction between bodies"},
+  {w:"ATMOSPHERE",h:"Layer of gases surrounding the Earth"},
+  {w:"MAGNETISM",h:"Force that attracts iron and certain metals"},
+  {w:"ELECTRICITY",h:"Form of energy related to electric charges"},
+  {w:"SATELLITE",h:"Object orbiting a planet"},
+  {w:"ASTEROID",h:"Rocky body orbiting the Sun"},
+  {w:"GALAXY",h:"System of billions of stars"},
+  {w:"GORILLA",h:"Largest of the great apes"},
+  {w:"KANGAROO",h:"Marsupial animal known for jumping"},
+  {w:"FLAMINGO",h:"Bird with pink feathers and long legs"},
+  {w:"CHAMELEON",h:"Lizard that changes its skin color"},
+  {w:"ENCYCLOPEDIA",h:"Reference work containing articles on many topics"},
+  {w:"DICTIONARY",h:"Book that explains the meanings of words"},
+  {w:"FOOTBALL",h:"Team sport where players kick a ball into a goal"},
+  {w:"SWIMMING",h:"Sport of moving through water"},
+  {w:"BICYCLE",h:"Two-wheeled human-powered vehicle"},
+  {w:"MARATHON",h:"Long-distance running race of about 42 km"},
+  {w:"BASKETBALL",h:"Sport where teams score by throwing ball through hoop"},
+  {w:"ORCHESTRA",h:"Large group of musicians playing together"},
+  {w:"PARLIAMENT",h:"Legislative body of a country"},
+  {w:"CONSTITUTION",h:"Fundamental law governing a country"},
+  {w:"CIVILIZATION",h:"Advanced stage of human social development"},
+  {w:"ARCHITECTURE",h:"Art and science of designing buildings"},
+  {w:"PHOTOGRAPHY",h:"Process of capturing images with a camera"},
+  {w:"TEMPERATURE",h:"Measure of how hot or cold something is"},
+  {w:"HIBERNATION",h:"State of deep sleep animals enter in winter"},
+  {w:"MIGRATION",h:"Seasonal movement of animals to different regions"},
+  {w:"CAMOUFLAGE",h:"Blending in with surroundings to hide"},
+  {w:"PHOTOSYNTHESIS",h:"Process plants use to make food from sunlight"},
+  {w:"METAMORPHOSIS",h:"Process of transformation like caterpillar to butterfly"},
+  {w:"CONSTELLATION",h:"Group of stars forming a recognizable pattern"},
+  {w:"HEMISPHERE",h:"Half of the Earth divided by the equator"},
+  {w:"ARCHIPELAGO",h:"Group of islands clustered together"},
+  {w:"PENINSULA",h:"Land surrounded by water on three sides"},
+  {w:"EQUATOR",h:"Imaginary line around the middle of the Earth"},
+  {w:"TSUNAMI",h:"Giant ocean wave caused by an earthquake"},
+  {w:"HURRICANE",h:"Powerful tropical storm with strong winds"},
+],
+chess:[
+  {w:"CHECKMATE",h:"End of game — king cannot escape check"},
+  {w:"GAMBIT",h:"Sacrificing material for initiative or position"},
+  {w:"CASTLING",h:"Special defensive move of king and rook"},
+  {w:"BISHOP",h:"Piece that moves diagonally across the board"},
+  {w:"KNIGHT",h:"Piece that moves in an L-shape"},
+  {w:"ROOK",h:"Piece that moves in straight lines"},
+  {w:"PAWN",h:"The weakest but most numerous piece"},
+  {w:"QUEEN",h:"The most powerful piece on the board"},
+  {w:"KING",h:"The most important piece you must protect"},
+  {w:"STALEMATE",h:"Draw when a player has no legal moves"},
+  {w:"OPENING",h:"The initial phase of a chess game"},
+  {w:"ENDGAME",h:"The final stage of a chess game"},
+  {w:"DIAGONAL",h:"Line of squares running corner to corner"},
+  {w:"STRATEGY",h:"Long-term plan guiding overall play"},
+  {w:"SACRIFICE",h:"Intentionally giving up material for compensation"},
+  {w:"TOURNAMENT",h:"Competition between multiple chess players"},
+  {w:"GRANDMASTER",h:"The highest title in competitive chess"},
+  {w:"POSITION",h:"Arrangement of all pieces on the board"},
+  {w:"TACTICS",h:"Short-term combinations to gain advantage"},
+  {w:"PROMOTION",h:"When a pawn reaches the opponent's back rank"},
+  {w:"ZUGZWANG",h:"When any move you make worsens your position"},
+  {w:"FORK",h:"Attacking two enemy pieces simultaneously"},
+  {w:"PIN",h:"Restricting a piece from moving due to threat behind it"},
+  {w:"SKEWER",h:"Attack where a valuable piece is forced to move exposing another"},
+  {w:"DISCOVERED",h:"Attack revealed by moving another piece out of the way"},
+  {w:"FIANCHETTO",h:"Developing a bishop to the long diagonal"},
+  {w:"INITIATIVE",h:"The advantage of making threats opponent must answer"},
+  {w:"MIDDLEGAME",h:"The phase between opening and endgame"},
+  {w:"BLUNDER",h:"A serious mistake that greatly worsens your position"},
+  {w:"COMBINATION",h:"A sequence of moves with a forced outcome"},
+  {w:"MATERIAL",h:"The total value of pieces on the board"},
+  {w:"ADVANTAGE",h:"Having a better position or more material"},
+  {w:"ISOLATED",h:"A pawn with no friendly pawns on adjacent files"},
+  {w:"PASSED",h:"A pawn no enemy pawns can stop from promoting"},
+  {w:"BLOCKADE",h:"Restraining opponent pieces or pawns from advancing"},
+  {w:"OUTPOST",h:"A square deep in enemy territory safe for a piece"},
+  {w:"BATTERY",h:"Two major pieces aligned on the same rank or file"},
+  {w:"TEMPO",h:"A unit of time measured in moves"},
+  {w:"RATING",h:"Numerical measure of a player's strength"},
+  {w:"ANALYSIS",h:"Detailed study of a chess position or game"},
+  {w:"EXCHANGE",h:"Trading pieces of equal or different value"},
+  {w:"ATTACK",h:"Aggressive action targeting opponent pieces or king"},
+  {w:"DEFENSE",h:"Protective actions against opponent threats"},
+  {w:"DRAW",h:"A game result with no winner"},
+  {w:"RESIGN",h:"To give up the game voluntarily"},
+  {w:"SIMULTANEOUS",h:"One player competing against many opponents at once"},
+  {w:"BLINDFOLD",h:"Playing chess without looking at the board"},
+  {w:"CORRESPONDENCE",h:"Chess played by mail or internet over long periods"},
+  {w:"RAPID",h:"Chess with time control of 10 to 60 minutes per player"},
+  {w:"BLITZ",h:"Fast chess with very short time control"},
+]
+}
 };
 
 const KB_UK=[
@@ -289,7 +482,6 @@ let lang='uk',cat='general',timerMax=60;
 let word='',hint='',guessed=new Set(),wrong=0,over=false;
 let wins=0,losses=0,timerVal=0,timerInt=null,usedWords=new Set();
 
-// Setup toggle groups
 ['gLang','gCat','gTime'].forEach(id=>{
   document.getElementById(id).querySelectorAll('.opt').forEach(b=>{
     b.addEventListener('click',()=>{
@@ -308,6 +500,7 @@ function startGame(){
   document.getElementById('sLoss').textContent='0';
   document.getElementById('start').classList.remove('on');
   document.getElementById('game').classList.add('on');
+  if(tg) tg.BackButton.show();
   pickWord();
 }
 
@@ -324,15 +517,12 @@ function pickWord(){
 }
 
 function renderGame(){
-  // Labels
   const uk=lang==='uk';
   document.getElementById('lWin').textContent=uk?'✓ Перемог':'✓ Wins';
   document.getElementById('lLoss').textContent=uk?'✗ Поразок':'✗ Losses';
   const tags={uk:{general:'Загальні',chess:'Шахи'},en:{general:'General',chess:'Chess'}};
   document.getElementById('cattag').textContent=tags[lang][cat];
-  // Hangman reset
   PARTS.forEach(id=>document.getElementById(id).setAttribute('opacity','0'));
-  // Mistakes dots
   const m=document.getElementById('mist');
   m.innerHTML='';
   for(let i=0;i<MAX_WRONG;i++){
@@ -348,10 +538,15 @@ function renderWord(){
   const wd=document.getElementById('wdisp');
   wd.innerHTML='';
   [...word].forEach(ch=>{
-    const s=document.createElement('div');
-    s.className='slot';
-    if(guessed.has(ch)){s.textContent=ch;s.classList.add('ok');}
-    wd.appendChild(s);
+    if(ch==="'"){
+      const ap=document.createElement('div');
+      ap.className='slot ok';ap.textContent="'";wd.appendChild(ap);
+    } else {
+      const s=document.createElement('div');
+      s.className='slot';
+      if(guessed.has(ch)){s.textContent=ch;s.classList.add('ok');}
+      wd.appendChild(s);
+    }
   });
 }
 
@@ -382,12 +577,14 @@ function guess(ch,btn){
   if(word.includes(ch)){
     btn.classList.add('ok');
     renderWord();
-    if([...word].every(c=>guessed.has(c))) endGame(true);
+    if(tg) tg.HapticFeedback.impactOccurred('light');
+    if([...word].filter(c=>c!=="'").every(c=>guessed.has(c))) endGame(true);
   } else {
     btn.classList.add('no');
     document.getElementById('dot'+wrong).classList.add('gone');
     document.getElementById(PARTS[wrong]).setAttribute('opacity','1');
     wrong++;
+    if(tg) tg.HapticFeedback.impactOccurred('medium');
     if(wrong>=MAX_WRONG) endGame(false);
   }
 }
@@ -396,6 +593,7 @@ function startTimer(){
   clearInterval(timerInt);
   timerVal=timerMax;
   updateTimerUI();
+  if(timerMax===999){document.getElementById('tmrn').textContent='∞';return;}
   timerInt=setInterval(()=>{
     timerVal--;
     updateTimerUI();
@@ -404,6 +602,7 @@ function startTimer(){
 }
 
 function updateTimerUI(){
+  if(timerMax===999) return;
   const el=document.getElementById('tmrn');
   el.textContent=timerVal;
   el.className='tmrn';
@@ -413,11 +612,14 @@ function updateTimerUI(){
 
 function revealMissed(){
   const slots=document.getElementById('wdisp').children;
-  [...word].forEach((ch,i)=>{
+  let si=0;
+  [...word].forEach((ch)=>{
+    if(ch==="'"){si++;return;}
     if(!guessed.has(ch)){
-      slots[i].textContent=ch;
-      slots[i].classList.add('miss');
+      slots[si].textContent=ch;
+      slots[si].classList.add('miss');
     }
+    si++;
   });
 }
 
@@ -426,9 +628,12 @@ function endGame(won){
   over=true;
   clearInterval(timerInt);
   document.getElementById('kb').querySelectorAll('.k').forEach(b=>b.disabled=true);
-  if(won) wins++; else{losses++;revealMissed();}
+  if(won){wins++;if(tg)tg.HapticFeedback.notificationOccurred('success');}
+  else{losses++;revealMissed();if(tg)tg.HapticFeedback.notificationOccurred('error');}
   document.getElementById('sWin').textContent=wins;
   document.getElementById('sLoss').textContent=losses;
+  document.getElementById('ovW').textContent=wins;
+  document.getElementById('ovL').textContent=losses;
   const uk=lang==='uk';
   document.getElementById('ovemoji').textContent=won?'🎉':'💀';
   document.getElementById('ovtitle').textContent=won?(uk?'Вгадав!':'You got it!'):(uk?'Програш…':'Game over…');
@@ -446,6 +651,7 @@ function goBack(){
   document.getElementById('ov').classList.remove('on');
   document.getElementById('game').classList.remove('on');
   document.getElementById('start').classList.add('on');
+  if(tg) tg.BackButton.hide();
 }
 </script>
 </body>
