@@ -13,11 +13,30 @@
 }
 body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;display:flex;align-items:center;justify-content:center;padding:16px}
 .screen{display:none}.screen.on{display:flex;flex-direction:column;align-items:center}
-#start{gap:18px;max-width:420px;width:100%;padding:28px 0}
-.logo{font-size:2.1rem;font-weight:800;letter-spacing:-1px;text-align:center}
+#start{gap:16px;max-width:420px;width:100%;padding:24px 0}
+
+/* ── Lang switcher ── */
+.ui-lang-row{display:flex;justify-content:flex-end;width:100%}
+.ui-lang-toggle{display:flex;gap:0;border:1.5px solid var(--brd);border-radius:10px;overflow:hidden;background:var(--card)}
+.ui-lang-toggle button{
+  padding:7px 14px;border:none;background:transparent;color:var(--mut);
+  font:inherit;font-size:.8rem;font-weight:600;cursor:pointer;transition:all .15s;
+  display:flex;align-items:center;gap:5px;
+}
+.ui-lang-toggle button.active{background:var(--acc);color:#fff}
+.ui-lang-toggle button:not(.active):hover{color:var(--txt)}
+
+/* ── Logo + title ── */
+.brand{display:flex;align-items:center;gap:14px;width:100%;justify-content:center;padding:4px 0}
+.brand-logo{width:52px;height:52px;border-radius:12px;object-fit:contain;background:rgba(124,104,240,.1);padding:4px;flex-shrink:0}
+.brand-logo-placeholder{width:52px;height:52px;border-radius:12px;background:rgba(124,104,240,.15);display:flex;align-items:center;justify-content:center;font-size:1.8rem;flex-shrink:0}
+.brand-text{}
+.logo{font-size:1.85rem;font-weight:800;letter-spacing:-1px;line-height:1}
 .logo em{color:var(--acc);font-style:normal}
-.sub{color:var(--mut);font-size:.85rem;text-align:center}
-.lbl{font-size:.68rem;text-transform:uppercase;letter-spacing:2px;color:var(--mut);align-self:flex-start}
+.logo-sub{font-size:.72rem;color:var(--mut);margin-top:3px}
+
+.sub{color:var(--mut);font-size:.83rem;text-align:center;line-height:1.45}
+.lbl{font-size:.65rem;text-transform:uppercase;letter-spacing:2px;color:var(--mut);align-self:flex-start}
 .grp{display:flex;gap:7px;width:100%}
 .opt{flex:1;padding:10px 6px;border:1.5px solid var(--brd);border-radius:10px;background:var(--card);color:var(--mut);font:inherit;font-size:.83rem;cursor:pointer;transition:all .15s;text-align:center}
 .opt:hover{border-color:var(--acc);color:var(--txt)}
@@ -26,16 +45,27 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 .play:hover{opacity:.88;transform:translateY(-1px)}
 .tg-badge{display:flex;align-items:center;gap:8px;padding:9px 14px;background:rgba(0,136,204,.12);border:1.5px solid rgba(0,136,204,.25);border-radius:10px;font-size:.8rem;color:#4db8f0;width:100%;justify-content:center}
 
-#game{gap:10px;max-width:500px;width:100%;padding:16px 0}
+/* ── Game screen ── */
+#game{gap:10px;max-width:500px;width:100%;padding:14px 0}
 .topbar{display:flex;justify-content:space-between;align-items:center;width:100%}
-.scores{display:flex;gap:16px}
+.topbar-left{display:flex;align-items:center;gap:10px}
+.game-logo{width:30px;height:30px;border-radius:7px;object-fit:contain;background:rgba(124,104,240,.1);padding:2px;flex-shrink:0}
+.game-logo-placeholder{width:30px;height:30px;border-radius:7px;background:rgba(124,104,240,.15);display:flex;align-items:center;justify-content:center;font-size:1rem}
+.scores{display:flex;gap:14px}
 .sc{text-align:center}
 .scn{font-size:1.3rem;font-weight:800}
 .scn.g{color:var(--grn)}.scn.r{color:var(--red)}
-.scl{font-size:.62rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
+.scl{font-size:.6rem;text-transform:uppercase;letter-spacing:1.5px;color:var(--mut)}
+.topbar-right{display:flex;align-items:center;gap:8px}
 .tmr{display:flex;align-items:center;gap:5px;background:var(--card);border:1.5px solid var(--brd);border-radius:10px;padding:6px 12px}
 .tmrn{font-size:1.2rem;font-weight:800;min-width:28px;text-align:center;font-variant-numeric:tabular-nums;transition:color .3s}
 .tmrn.warn{color:var(--yel)}.tmrn.danger{color:var(--red)}
+.ui-lang-game{display:flex;gap:0;border:1.5px solid var(--brd);border-radius:8px;overflow:hidden;background:var(--card)}
+.ui-lang-game button{
+  padding:5px 10px;border:none;background:transparent;color:var(--mut);
+  font:inherit;font-size:.72rem;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.ui-lang-game button.active{background:var(--acc);color:#fff}
 .cattag{font-size:.68rem;text-transform:uppercase;letter-spacing:1.5px;background:rgba(124,104,240,.13);color:var(--acc);border-radius:6px;padding:3px 10px}
 .svgwrap{width:160px;height:150px}
 .mistakes{display:flex;gap:6px}
@@ -69,37 +99,73 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 </head>
 <body>
 
+<!-- ═══ START SCREEN ═══ -->
 <div class="screen on" id="start">
-  <div class="logo">Шибе<em>ниця</em> <span style="font-size:.85rem;opacity:.35">/ Hangman</span></div>
-  <p class="sub">Вгадай слово за літерами · Guess word by letters</p>
-  <div class="tg-badge" id="tgbadge" style="display:none">✈️ Запущено в Telegram · Running in Telegram</div>
-  <div class="lbl">Мова / Language</div>
+
+  <!-- UI lang switcher top-right -->
+  <div class="ui-lang-row">
+    <div class="ui-lang-toggle">
+      <button id="uiBtn-uk" class="active" onclick="setUiLang('uk')">🇺🇦 УКР</button>
+      <button id="uiBtn-en" onclick="setUiLang('en')">🇬🇧 ENG</button>
+    </div>
+  </div>
+
+  <!-- Logo + title -->
+  <div class="brand">
+    <img src="logo.png" class="brand-logo" id="brandLogo" alt="Logo"
+         onerror="this.style.display='none';document.getElementById('brandLogoFb').style.display='flex'">
+    <div class="brand-logo-placeholder" id="brandLogoFb" style="display:none">♟</div>
+    <div class="brand-text">
+      <div class="logo" id="uiTitle">Шибе<em>ниця</em></div>
+      <div class="logo-sub" id="uiTitleSub">/ Hangman</div>
+    </div>
+  </div>
+
+  <p class="sub" id="uiSub">Вгадай слово за літерами · Guess word by letters</p>
+  <div class="tg-badge" id="tgbadge" style="display:none">✈️ <span id="uiTgBadge">Запущено в Telegram</span></div>
+
+  <div class="lbl" id="uiLblLang">Мова гри / Game language</div>
   <div class="grp" id="gLang">
     <button class="opt sel" data-v="uk">🇺🇦 Українська</button>
     <button class="opt" data-v="en">🇬🇧 English</button>
   </div>
-  <div class="lbl">Категорія / Category</div>
+
+  <div class="lbl" id="uiLblCat">Категорія / Category</div>
   <div class="grp" id="gCat">
-    <button class="opt sel" data-v="general">📖 Загальні / General</button>
-    <button class="opt" data-v="chess">♟ Шахи / Chess</button>
+    <button class="opt sel" data-v="general" id="optGeneral">📖 Загальні / General</button>
+    <button class="opt" data-v="chess" id="optChess">♟ Шахи / Chess</button>
   </div>
-  <div class="lbl">Час на слово / Time per word</div>
+
+  <div class="lbl" id="uiLblTime">Час на слово / Time per word</div>
   <div class="grp" id="gTime">
     <button class="opt" data-v="30">30с</button>
     <button class="opt sel" data-v="60">60с</button>
     <button class="opt" data-v="90">90с</button>
     <button class="opt" data-v="999">∞</button>
   </div>
-  <button class="play" onclick="startGame()">Грати → / Play →</button>
+
+  <button class="play" id="uiPlayBtn" onclick="startGame()">Грати → / Play →</button>
 </div>
 
+<!-- ═══ GAME SCREEN ═══ -->
 <div class="screen" id="game">
   <div class="topbar">
-    <div class="scores">
-      <div class="sc"><div class="scn g" id="sWin">0</div><div class="scl" id="lWin">✓ Перемог</div></div>
-      <div class="sc"><div class="scn r" id="sLoss">0</div><div class="scl" id="lLoss">✗ Поразок</div></div>
+    <div class="topbar-left">
+      <img src="logo.png" class="game-logo" id="gameLogo" alt="Logo"
+           onerror="this.style.display='none';document.getElementById('gameLogoFb').style.display='flex'">
+      <div class="game-logo-placeholder" id="gameLogoFb" style="display:none">♟</div>
+      <div class="scores">
+        <div class="sc"><div class="scn g" id="sWin">0</div><div class="scl" id="lWin">✓ Перемог</div></div>
+        <div class="sc"><div class="scn r" id="sLoss">0</div><div class="scl" id="lLoss">✗ Поразок</div></div>
+      </div>
     </div>
-    <div class="tmr"><span style="color:var(--mut);font-size:.75rem">⏱</span><div class="tmrn" id="tmrn">60</div></div>
+    <div class="topbar-right">
+      <div class="ui-lang-game">
+        <button id="uiBtnG-uk" class="active" onclick="setUiLang('uk')">УКР</button>
+        <button id="uiBtnG-en" onclick="setUiLang('en')">ENG</button>
+      </div>
+      <div class="tmr"><span style="color:var(--mut);font-size:.75rem">⏱</span><div class="tmrn" id="tmrn">60</div></div>
+    </div>
   </div>
   <div class="cattag" id="cattag">Загальні</div>
   <div class="svgwrap">
@@ -120,17 +186,18 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
   <div class="word" id="wdisp"></div>
   <div class="hint">💡 <b id="htext"></b></div>
   <div class="kb" id="kb"></div>
-  <button class="backbtn" onclick="goBack()">← Меню</button>
+  <button class="backbtn" id="uiBackBtn" onclick="goBack()">← Меню</button>
 </div>
 
+<!-- ═══ OVERLAY ═══ -->
 <div class="ov" id="ov">
   <div class="ovcard">
     <div class="ovemoji" id="ovemoji"></div>
     <div class="ovtitle" id="ovtitle"></div>
     <div class="ovword" id="ovword"></div>
     <div class="ovscore"><span>✓ <b id="ovW">0</b></span><span>✗ <b class="r" id="ovL">0</b></span></div>
-    <button class="play" style="width:100%;margin-top:4px" onclick="nextWord()">Ще слово · Next →</button>
-    <button class="backbtn" style="width:100%" onclick="goBack()">← Меню</button>
+    <button class="play" id="uiNextBtn" style="width:100%;margin-top:4px" onclick="nextWord()">Ще слово →</button>
+    <button class="backbtn" id="uiOvMenuBtn" style="width:100%" onclick="goBack()">← Меню</button>
   </div>
 </div>
 
@@ -138,8 +205,7 @@ body{font-family:'Segoe UI',system-ui,sans-serif;background:var(--bg);color:var(
 // ─── Telegram WebApp init ───────────────────────────────────────────────────
 const tg = window.Telegram?.WebApp;
 if(tg){
-  tg.ready();
-  tg.expand();
+  tg.ready(); tg.expand();
   document.getElementById('tgbadge').style.display='flex';
   if(tg.colorScheme==='light'){
     document.documentElement.style.setProperty('--bg','#f0f0f8');
@@ -149,6 +215,97 @@ if(tg){
     document.documentElement.style.setProperty('--mut','#888899');
   }
   tg.BackButton.onClick(()=>{ if(document.getElementById('game').classList.contains('on')) goBack(); });
+}
+
+// ─── UI Translations ────────────────────────────────────────────────────────
+const UI_T = {
+  uk: {
+    title:      'Шибе<em>ниця</em>',
+    titleSub:   '/ Hangman',
+    sub:        'Вгадай слово за літерами',
+    tgBadge:    'Запущено в Telegram',
+    lblLang:    'Мова гри',
+    lblCat:     'Категорія',
+    lblTime:    'Час на слово',
+    optGeneral: '📖 Загальні',
+    optChess:   '♟ Шахи',
+    timeSuffix: 'с',
+    playBtn:    'Грати →',
+    wins:       '✓ Перемог',
+    losses:     '✗ Поразок',
+    catGeneral: 'Загальні',
+    catChess:   'Шахи',
+    backBtn:    '← Меню',
+    wonTitle:   'Вгадав! 🎉',
+    lostTitle:  'Програш… 💀',
+    wordLabel:  'Слово: ',
+    nextBtn:    'Ще слово →',
+    menuBtn:    '← Меню',
+  },
+  en: {
+    title:      'Hang<em>man</em>',
+    titleSub:   '/ Шибениця',
+    sub:        'Guess the word letter by letter',
+    tgBadge:    'Running in Telegram',
+    lblLang:    'Game language',
+    lblCat:     'Category',
+    lblTime:    'Time per word',
+    optGeneral: '📖 General',
+    optChess:   '♟ Chess',
+    timeSuffix: 's',
+    playBtn:    'Play →',
+    wins:       '✓ Wins',
+    losses:     '✗ Losses',
+    catGeneral: 'General',
+    catChess:   'Chess',
+    backBtn:    '← Menu',
+    wonTitle:   'You got it! 🎉',
+    lostTitle:  'Game over… 💀',
+    wordLabel:  'Word: ',
+    nextBtn:    'Next word →',
+    menuBtn:    '← Menu',
+  }
+};
+
+let uiLang = 'uk';
+
+function setUiLang(l){
+  uiLang = l;
+  // toggle buttons — start screen
+  document.getElementById('uiBtn-uk').classList.toggle('active', l==='uk');
+  document.getElementById('uiBtn-en').classList.toggle('active', l==='en');
+  // toggle buttons — game screen
+  document.getElementById('uiBtnG-uk').classList.toggle('active', l==='uk');
+  document.getElementById('uiBtnG-en').classList.toggle('active', l==='en');
+  applyUI();
+}
+
+function applyUI(){
+  const t = UI_T[uiLang];
+  document.getElementById('uiTitle').innerHTML = t.title;
+  document.getElementById('uiTitleSub').textContent = t.titleSub;
+  document.getElementById('uiSub').textContent = t.sub;
+  document.getElementById('uiTgBadge').textContent = t.tgBadge;
+  document.getElementById('uiLblLang').textContent = t.lblLang;
+  document.getElementById('uiLblCat').textContent = t.lblCat;
+  document.getElementById('uiLblTime').textContent = t.lblTime;
+  document.getElementById('optGeneral').textContent = t.optGeneral;
+  document.getElementById('optChess').textContent = t.optChess;
+  document.getElementById('uiPlayBtn').textContent = t.playBtn;
+  // time buttons — update suffix
+  document.querySelectorAll('#gTime .opt').forEach(b=>{
+    const v = b.dataset.v;
+    b.textContent = v === '999' ? '∞' : v + t.timeSuffix;
+  });
+  // game screen labels
+  document.getElementById('lWin').textContent = t.wins;
+  document.getElementById('lLoss').textContent = t.losses;
+  document.getElementById('uiBackBtn').textContent = t.backBtn;
+  document.getElementById('uiNextBtn').textContent = t.nextBtn;
+  document.getElementById('uiOvMenuBtn').textContent = t.menuBtn;
+  // cattag (only if game running)
+  const catEl = document.getElementById('cattag');
+  if(catEl) catEl.textContent = cat==='chess' ? t.catChess : t.catGeneral;
 }
 
 // ─── Word lists ─────────────────────────────────────────────────────────────
@@ -190,67 +347,42 @@ general:[
   {w:"БЛИСКАВКА",h:"Розряд електрики під час грози"},
   {w:"ЗЕМЛЕТРУС",h:"Коливання земної кори"},
   {w:"ДИНОЗАВР",h:"Стародавня вимерла рептилія"},
-  {w:"ЄНОТ",h:"Маленький хутровий ссавець з маскою на морді"},
   {w:"ЖИРАФ",h:"Найвища тварина у світі"},
   {w:"СЛОН",h:"Найбільша наземна тварина"},
   {w:"ПІНГВІН",h:"Нелітаючий птах що живе в Антарктиді"},
-  {w:"ПОЛЯРНИК",h:"Дослідник Арктики або Антарктиди"},
   {w:"ВІТРИЛЬНИК",h:"Судно що рухається за допомогою вітру"},
   {w:"СУБМАРИНА",h:"Підводний човен"},
   {w:"ПАРАШУТ",h:"Пристрій для безпечного стрибка з висоти"},
   {w:"АКВАРІУМ",h:"Скляний резервуар для риб"},
   {w:"ЗООПАРК",h:"Місце де живуть і виставляються тварини"},
-  {w:"БОТАНІЧНИЙ",h:"Сад де вирощують рослини з усього світу"},
   {w:"ЛАБОРАТОРІЯ",h:"Приміщення для наукових дослідів"},
   {w:"МІКРОСКОП",h:"Прилад для розгляду дрібних об'єктів"},
   {w:"БАРОМЕТР",h:"Прилад для вимірювання атмосферного тиску"},
   {w:"ТЕРМОМЕТР",h:"Прилад для вимірювання температури"},
   {w:"КОМПАС",h:"Прилад для визначення сторін світу"},
   {w:"ПУСТЕЛЯ",h:"Безводна суха місцевість"},
-  {w:"САВАНА",h:"Тропічний степ з деревами"},
-  {w:"ТАЙГА",h:"Хвойний ліс на півночі"},
-  {w:"БОЛОТО",h:"Перезволожена ділянка землі"},
   {w:"ВОДОСПАД",h:"Падіння води з висоти"},
-  {w:"КАНЬЙОН",h:"Глибока річкова долина з крутими стінами"},
-  {w:"СТАЛАКТИТ",h:"Кам'яний виріст що звисає зі стелі печери"},
-  {w:"КРИСТАЛ",h:"Тверде тіло з правильною формою"},
   {w:"АЛМАЗ",h:"Найтвердіший природний мінерал"},
-  {w:"РУБІН",h:"Дорогоцінний камінь червоного кольору"},
-  {w:"СМАРАГД",h:"Дорогоцінний камінь зеленого кольору"},
   {w:"ПЕРЛИНА",h:"Коштовність що утворюється у молюску"},
-  {w:"БУРШТИН",h:"Скам'яніла смола дерев"},
   {w:"ФОТОГРАФІЯ",h:"Зображення отримане за допомогою камери"},
-  {w:"КІНЕМАТОГРАФ",h:"Мистецтво створення фільмів"},
   {w:"ЖИВОПИС",h:"Мистецтво зображення за допомогою фарб"},
-  {w:"СКУЛЬПТУРА",h:"Тривимірний твір мистецтва"},
   {w:"БАЛЕТ",h:"Театральне мистецтво танцю"},
   {w:"ОПЕРА",h:"Музично-театральний жанр із співом"},
   {w:"ФІЛОСОФІЯ",h:"Наука про сенс буття і мислення"},
   {w:"ПСИХОЛОГІЯ",h:"Наука про поведінку і психіку людини"},
-  {w:"ЕКОНОМІКА",h:"Наука про виробництво і розподіл благ"},
   {w:"ЕКОЛОГІЯ",h:"Наука про взаємодію організмів із середовищем"},
-  {w:"ГЕНЕТИКА",h:"Наука про спадковість і мінливість"},
-  {w:"ЕВОЛЮЦІЯ",h:"Поступовий розвиток живих організмів"},
   {w:"ГРАВІТАЦІЯ",h:"Сила притягання між тілами"},
   {w:"АТМОСФЕРА",h:"Повітряна оболонка Землі"},
-  {w:"МАГНЕТИЗМ",h:"Властивість притягувати залізо"},
   {w:"ЕЛЕКТРИКА",h:"Вид енергії пов'язаний із зарядами"},
-  {w:"РЕАКТОР",h:"Пристрій де відбувається ядерна реакція"},
   {w:"СУПУТНИК",h:"Об'єкт що обертається навколо планети"},
-  {w:"АСТЕРОЇД",h:"Кам'яне тіло що обертається навколо Сонця"},
   {w:"ГАЛАКТИКА",h:"Система з мільярдів зірок"},
   {w:"ГОРИЛА",h:"Найбільша людиноподібна мавпа"},
   {w:"КЕНГУРУ",h:"Сумчаста тварина що стрибає"},
   {w:"ФЛАМІНГО",h:"Птах з рожевим пір'ям і довгими ногами"},
   {w:"ХАМЕЛЕОН",h:"Ящірка що змінює колір шкіри"},
-  {w:"МАНДРІВНИК",h:"Людина яка подорожує по світу"},
-  {w:"УНІВЕРСИТЕТ",h:"Вищий навчальний заклад"},
-  {w:"БІБЛІОГРАФІЯ",h:"Список використаних джерел та літератури"},
-  {w:"РУКОПИС",h:"Текст написаний від руки"},
   {w:"ЕНЦИКЛОПЕДІЯ",h:"Збірник знань на різні теми"},
   {w:"СЛОВНИК",h:"Книга що пояснює значення слів"},
   {w:"ФУТБОЛ",h:"Командна гра у якій забивають м'яч у ворота"},
-  {w:"ТЕННІС",h:"Гра у якій відбивають м'яч ракеткою"},
   {w:"ПЛАВАННЯ",h:"Вид спорту у воді"},
   {w:"ВЕЛОСИПЕД",h:"Транспортний засіб на двох колесах"},
   {w:"МАРАФОН",h:"Забіг на довгу дистанцію"},
@@ -283,29 +415,20 @@ chess:[
   {w:"ГОРИЗОНТАЛЬ",h:"Рядок клітинок поперек дошки"},
   {w:"ЦУГЦВАНГ",h:"Ситуація коли будь-який хід погіршує позицію"},
   {w:"ВИЛКА",h:"Одночасний напад на дві фігури суперника"},
-  {w:"ЗВ'ЯЗКА",h:"Фігура не може піти бо відкриє удар на короля"},
   {w:"МІТТЕЛЬШПІЛЬ",h:"Середня стадія шахової партії"},
   {w:"МАТЕРІАЛ",h:"Сумарна цінність фігур на дошці"},
-  {w:"ПЕРЕВАГА",h:"Краща позиція або більше матеріалу"},
   {w:"НІЧИЯ",h:"Результат партії без переможця"},
-  {w:"ШАХОВИЙ",h:"Той що стосується гри в шахи"},
-  {w:"КЛІТИНКА",h:"Одне поле шахової дошки"},
   {w:"КОМБІНАЦІЯ",h:"Розрахована послідовність ходів"},
   {w:"ІНІЦІАТИВА",h:"Активна провідна роль у партії"},
   {w:"ПРОХІДНИЙ",h:"Пішак якому не заважають ворожі пішаки"},
-  {w:"ВІДКРИТИЙ",h:"Стиль гри з активними фігурами"},
   {w:"БЛОКАДА",h:"Обмеження пересування ворожих фігур"},
   {w:"ТЕМП",h:"Одиниця часу або хід в шаховій партії"},
   {w:"ФОРПОСТ",h:"Захищене поле глибоко у позиції суперника"},
   {w:"БАТАРЕЯ",h:"Два або більше важких фігур на одній лінії"},
   {w:"КОНТРАТАКА",h:"Відповідь на атаку суперника своєю атакою"},
-  {w:"ІЗОЛЬОВАНИЙ",h:"Пішак що не має підтримки сусідніх пішаків"},
-  {w:"ШАХОВИЙ",h:"Удар по королю який вимагає захисту"},
   {w:"МАЙСТЕР",h:"Шаховий титул нижче від гросмейстера"},
   {w:"РЕЙТИНГ",h:"Числова оцінка сили шахіста"},
-  {w:"БЛИСКАВКА",h:"Шахи з дуже коротким контролем часу"},
   {w:"АНАЛІЗ",h:"Детальний розбір шахової позиції"},
-  {w:"ЕНДГРА",h:"Заключна частина партії з мало фігур"},
   {w:"РОЗМІН",h:"Обмін фігурами однакової цінності"},
 ],
 },
@@ -340,7 +463,6 @@ general:[
   {w:"CROCODILE",h:"Large reptile living near water"},
   {w:"TELESCOPE",h:"Instrument for observing distant objects in space"},
   {w:"STADIUM",h:"Large sports venue with seating for spectators"},
-  {w:"REVOLUTION",h:"Fundamental change in society or government"},
   {w:"INTERNET",h:"Global network connecting computers worldwide"},
   {w:"LIGHTNING",h:"Electric discharge during a thunderstorm"},
   {w:"EARTHQUAKE",h:"Sudden shaking of the ground"},
@@ -392,10 +514,8 @@ general:[
   {w:"BASKETBALL",h:"Sport where teams score by throwing ball through hoop"},
   {w:"ORCHESTRA",h:"Large group of musicians playing together"},
   {w:"PARLIAMENT",h:"Legislative body of a country"},
-  {w:"CONSTITUTION",h:"Fundamental law governing a country"},
   {w:"CIVILIZATION",h:"Advanced stage of human social development"},
   {w:"ARCHITECTURE",h:"Art and science of designing buildings"},
-  {w:"PHOTOGRAPHY",h:"Process of capturing images with a camera"},
   {w:"TEMPERATURE",h:"Measure of how hot or cold something is"},
   {w:"HIBERNATION",h:"State of deep sleep animals enter in winter"},
   {w:"MIGRATION",h:"Seasonal movement of animals to different regions"},
@@ -434,8 +554,7 @@ chess:[
   {w:"ZUGZWANG",h:"When any move you make worsens your position"},
   {w:"FORK",h:"Attacking two enemy pieces simultaneously"},
   {w:"PIN",h:"Restricting a piece from moving due to threat behind it"},
-  {w:"SKEWER",h:"Attack where a valuable piece is forced to move exposing another"},
-  {w:"DISCOVERED",h:"Attack revealed by moving another piece out of the way"},
+  {w:"SKEWER",h:"Attack where a valuable piece is forced to move"},
   {w:"FIANCHETTO",h:"Developing a bishop to the long diagonal"},
   {w:"INITIATIVE",h:"The advantage of making threats opponent must answer"},
   {w:"MIDDLEGAME",h:"The phase between opening and endgame"},
@@ -456,9 +575,6 @@ chess:[
   {w:"DEFENSE",h:"Protective actions against opponent threats"},
   {w:"DRAW",h:"A game result with no winner"},
   {w:"RESIGN",h:"To give up the game voluntarily"},
-  {w:"SIMULTANEOUS",h:"One player competing against many opponents at once"},
-  {w:"BLINDFOLD",h:"Playing chess without looking at the board"},
-  {w:"CORRESPONDENCE",h:"Chess played by mail or internet over long periods"},
   {w:"RAPID",h:"Chess with time control of 10 to 60 minutes per player"},
   {w:"BLITZ",h:"Fast chess with very short time control"},
 ]
@@ -478,10 +594,11 @@ const KB_EN=[
 const PARTS=['ph','pb','pla','pra','pll','prl'];
 const MAX_WRONG=6;
 
-let lang='uk',cat='general',timerMax=60;
-let word='',hint='',guessed=new Set(),wrong=0,over=false;
-let wins=0,losses=0,timerVal=0,timerInt=null,usedWords=new Set();
+let lang='uk', cat='general', timerMax=60;
+let word='', hint='', guessed=new Set(), wrong=0, over=false;
+let wins=0, losses=0, timerVal=0, timerInt=null, usedWords=new Set();
 
+// Option group selectors
 ['gLang','gCat','gTime'].forEach(id=>{
   document.getElementById(id).querySelectorAll('.opt').forEach(b=>{
     b.addEventListener('click',()=>{
@@ -495,11 +612,12 @@ let wins=0,losses=0,timerVal=0,timerInt=null,usedWords=new Set();
 });
 
 function startGame(){
-  wins=0;losses=0;usedWords.clear();
+  wins=0; losses=0; usedWords.clear();
   document.getElementById('sWin').textContent='0';
   document.getElementById('sLoss').textContent='0';
   document.getElementById('start').classList.remove('on');
   document.getElementById('game').classList.add('on');
+  applyUI();
   if(tg) tg.BackButton.show();
   pickWord();
 }
@@ -517,21 +635,21 @@ function pickWord(){
 }
 
 function renderGame(){
-  const uk=lang==='uk';
-  document.getElementById('lWin').textContent=uk?'✓ Перемог':'✓ Wins';
-  document.getElementById('lLoss').textContent=uk?'✗ Поразок':'✗ Losses';
-  const tags={uk:{general:'Загальні',chess:'Шахи'},en:{general:'General',chess:'Chess'}};
-  document.getElementById('cattag').textContent=tags[lang][cat];
+  const t=UI_T[uiLang];
+  document.getElementById('cattag').textContent = cat==='chess' ? t.catChess : t.catGeneral;
   PARTS.forEach(id=>document.getElementById(id).setAttribute('opacity','0'));
   const m=document.getElementById('mist');
   m.innerHTML='';
   for(let i=0;i<MAX_WRONG;i++){
     const d=document.createElement('div');
-    d.className='dot';d.id='dot'+i;m.appendChild(d);
+    d.className='dot'; d.id='dot'+i; m.appendChild(d);
   }
   renderWord();
   document.getElementById('htext').textContent=hint;
   renderKeyboard();
+  // refresh score labels
+  document.getElementById('lWin').textContent=t.wins;
+  document.getElementById('lLoss').textContent=t.losses;
 }
 
 function renderWord(){
@@ -540,7 +658,7 @@ function renderWord(){
   [...word].forEach(ch=>{
     if(ch==="'"){
       const ap=document.createElement('div');
-      ap.className='slot ok';ap.textContent="'";wd.appendChild(ap);
+      ap.className='slot ok'; ap.textContent="'"; wd.appendChild(ap);
     } else {
       const s=document.createElement('div');
       s.className='slot';
@@ -555,10 +673,10 @@ function renderKeyboard(){
   kb.innerHTML='';
   const rows=lang==='uk'?KB_UK:KB_EN;
   rows.forEach(row=>{
-    const r=document.createElement('div');r.className='kbr';
+    const r=document.createElement('div'); r.className='kbr';
     row.forEach(ch=>{
       const b=document.createElement('button');
-      b.className='k';b.textContent=ch;
+      b.className='k'; b.textContent=ch;
       b.onclick=()=>guess(ch,b);
       if(guessed.has(ch)){
         b.disabled=true;
@@ -634,10 +752,12 @@ function endGame(won){
   document.getElementById('sLoss').textContent=losses;
   document.getElementById('ovW').textContent=wins;
   document.getElementById('ovL').textContent=losses;
-  const uk=lang==='uk';
+  const t=UI_T[uiLang];
   document.getElementById('ovemoji').textContent=won?'🎉':'💀';
-  document.getElementById('ovtitle').textContent=won?(uk?'Вгадав!':'You got it!'):(uk?'Програш…':'Game over…');
-  document.getElementById('ovword').innerHTML=(uk?'Слово: ':'Word: ')+'<strong>'+word+'</strong>';
+  document.getElementById('ovtitle').textContent=won?t.wonTitle:t.lostTitle;
+  document.getElementById('ovword').innerHTML=t.wordLabel+'<strong>'+word+'</strong>';
+  document.getElementById('uiNextBtn').textContent=t.nextBtn;
+  document.getElementById('uiOvMenuBtn').textContent=t.menuBtn;
   document.getElementById('ov').classList.add('on');
 }
 
@@ -653,6 +773,9 @@ function goBack(){
   document.getElementById('start').classList.add('on');
   if(tg) tg.BackButton.hide();
 }
+
+// Init UI
+applyUI();
 </script>
 </body>
 </html>
